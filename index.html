@@ -72,6 +72,7 @@
     .product:nth-child(4n+3) .product-art{background:#e9f8f2}
     .product:nth-child(4n+4) .product-art{background:#f3efff}
     .badge{position:absolute;top:10px;left:10px;background:#fff;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:800}
+    .count{position:absolute;bottom:8px;right:8px;background:rgba(16,28,54,.8);color:#fff;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:700}
     .product-body{padding:12px}
     .product-title{font-weight:800;font-size:14px;margin:0 0 4px}
     .product-price{font-weight:900;color:var(--teal-dark);font-size:16px}
@@ -114,7 +115,18 @@
     .modal-head h3{margin:0;font-size:19px}
     .close{border:0;background:#f0f3f8;border-radius:9px;width:32px;height:32px;font-size:18px}
 
-    .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:30;font-size:13px;max-width:90vw;text-align:center}
+    /* Photo viewer */
+    .viewer{display:none;position:fixed;inset:0;background:rgba(8,16,32,.94);z-index:40;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+    .viewer.show{display:flex}
+    .viewer-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;max-width:640px;color:#fff;margin-bottom:12px}
+    .viewer-bar span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .viewer img{max-width:100%;max-height:70vh;border-radius:12px;object-fit:contain;background:#000}
+    .viewer-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;max-width:640px;margin-top:14px}
+    .viewer-nav button{background:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;color:var(--navy)}
+    .viewer-nav button:disabled{opacity:.35}
+    .viewer-count{color:#fff;font-weight:700}
+
+    .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:50;font-size:13px;max-width:90vw;text-align:center}
     .toast.show{opacity:1;transform:translate(-50%,0)}
 
     @media(max-width:900px){
@@ -276,6 +288,17 @@
     </div>
   </div>
 
+  <!-- Photo viewer: tap a listing photo to see all of its photos -->
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Listing photos">
+    <div class="viewer-bar"><span id="viewerTitle"></span><button class="hdr" id="viewerClose">Close ✕</button></div>
+    <img id="viewerImg" alt="Listing photo">
+    <div class="viewer-nav">
+      <button id="viewerPrev" type="button">← Prev</button>
+      <span class="viewer-count" id="viewerCount"></span>
+      <button id="viewerNext" type="button">Next →</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module">
@@ -315,6 +338,8 @@
     let guest = false;
     let creatingAccount = false;
     let pendingPhotos = [];
+    let viewerPhotos = [];
+    let viewerIndex = 0;
 
     const $ = id => document.getElementById(id);
     const grid = $("productGrid");
@@ -414,9 +439,12 @@
 
       const me = auth.currentUser;
       grid.innerHTML = items.map(p => {
-        const art = p.photos?.[0]
+        const n = p.photos?.length || 0;
+        const art = n
           ? `<img src="${escapeHTML(p.photos[0])}" alt="${escapeHTML(p.name)}">`
           : `<span>${p.emoji}</span>`;
+        const artAttrs = n ? `data-id="${escapeHTML(p.id)}" style="cursor:pointer"` : "";
+        const count = n ? `<span class="count">📷 ${n}${n > 1 ? " · tap to view" : ""}</span>` : "";
         const wa = p.contact
           ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNumber(p.contact)}?text=${encodeURIComponent(`Hi, I saw "${p.name}" on CampusPlug. Is it still available?`)}">💬 Chat on WhatsApp</a>`
           : "";
@@ -424,7 +452,7 @@
           ? `<button class="del" data-del="${escapeHTML(p.id)}">Delete</button>`
           : "";
         return `<article class="product">
-          <div class="product-art">${art}${p.featured ? '<span class="badge">★ Featured</span>' : ''}</div>
+          <div class="product-art" ${artAttrs}>${art}${p.featured ? '<span class="badge">★ Featured</span>' : ''}${count}</div>
           <div class="product-body">
             <p class="product-title">${escapeHTML(p.name)}</p>
             <div class="product-price">${money(p.price)}</div>
@@ -455,6 +483,55 @@
       renderMyListings();
     }
 
+    // Photo viewer
+    const viewer = $("viewer");
+
+    function showViewerPhoto(){
+      $("viewerImg").src = viewerPhotos[viewerIndex];
+      $("viewerCount").textContent = `${viewerIndex + 1} / ${viewerPhotos.length}`;
+      $("viewerPrev").disabled = viewerIndex === 0;
+      $("viewerNext").disabled = viewerIndex === viewerPhotos.length - 1;
+    }
+
+    function openViewer(id){
+      const p = allProducts.find(x => x.id === id);
+      if (!p?.photos?.length) return;
+      viewerPhotos = p.photos;
+      viewerIndex = 0;
+      $("viewerTitle").textContent = p.name;
+      showViewerPhoto();
+      viewer.classList.add("show");
+    }
+
+    function closeViewer(){
+      viewer.classList.remove("show");
+      $("viewerImg").src = "";
+    }
+
+    $("viewerPrev").addEventListener("click", () => { if (viewerIndex > 0){ viewerIndex--; showViewerPhoto(); } });
+    $("viewerNext").addEventListener("click", () => { if (viewerIndex < viewerPhotos.length - 1){ viewerIndex++; showViewerPhoto(); } });
+    $("viewerClose").addEventListener("click", closeViewer);
+    viewer.addEventListener("click", e => { if (e.target === viewer) closeViewer(); });
+    document.addEventListener("keydown", e => {
+      if (!viewer.classList.contains("show")) return;
+      if (e.key === "ArrowLeft") $("viewerPrev").click();
+      if (e.key === "ArrowRight") $("viewerNext").click();
+      if (e.key === "Escape") closeViewer();
+    });
+
+    // Swipe left/right on phones
+    let touchStartX = null;
+    viewer.addEventListener("touchstart", e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    viewer.addEventListener("touchend", e => {
+      if (touchStartX === null) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) > 50){
+        if (dx < 0) $("viewerNext").click();
+        else $("viewerPrev").click();
+      }
+    });
+
     function renderMyListings(){
       const box = $("myListings");
       const user = auth.currentUser;
@@ -462,7 +539,7 @@
       const mine = allProducts.filter(p => p.ownerId === user.uid);
       box.innerHTML = mine.length
         ? mine.map(p => `<div class="mine">
-            <div><b>${escapeHTML(p.name)}</b><br><small>${money(p.price)} · ${escapeHTML(p.category)}</small></div>
+            <div><b>${escapeHTML(p.name)}</b><br><small>${money(p.price)} · ${escapeHTML(p.category)} · ${p.photos?.length || 0} photo(s)</small></div>
             <button class="del" data-del="${escapeHTML(p.id)}">Delete</button>
           </div>`).join("")
         : "<p class='sub'>You haven't listed anything yet.</p>";
@@ -483,6 +560,13 @@
     document.addEventListener("click", e => {
       const btn = e.target.closest("button[data-del]");
       if (btn) deleteListing(btn.dataset.del);
+    });
+
+    // Tap a listing photo to open the viewer
+    grid.addEventListener("click", e => {
+      if (e.target.closest("button, a")) return;
+      const art = e.target.closest(".product-art[data-id]");
+      if (art) openViewer(art.dataset.id);
     });
 
     // Account page
