@@ -84,6 +84,9 @@
     .wa{display:inline-block;background:#25d366;color:#fff;text-decoration:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px}
     .rep{border:0;background:#f0f3f8;color:#475569;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;margin-top:10px}
     .wa-locked{border:0;background:#e2e8f0;color:var(--navy)}
+    .seller:hover span:last-child{text-decoration:underline}
+    .seller-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+    .avatar.big{width:44px;height:44px;font-size:18px}
     .call{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px}
     .del{border:0;background:#fde8e8;color:#b42318;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px}
     .empty{grid-column:1/-1;background:#fff;border:1px dashed #cbd5e1;border-radius:16px;padding:30px;text-align:center;color:var(--muted)}
@@ -324,6 +327,14 @@
     </div>
   </div>
 
+  <!-- Seller profile modal: tap a seller's name on a listing -->
+  <div class="modal-backdrop" id="sellerModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head"><h3>Seller</h3><button class="close" id="sellerClose" aria-label="Close">×</button></div>
+      <div id="sellerBody"></div>
+    </div>
+  </div>
+
   <!-- Edit listing modal (owner only) -->
   <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true">
     <div class="modal">
@@ -514,7 +525,7 @@
             <p class="product-title">${escapeHTML(p.name)}</p>
             <div class="product-price">${money(p.price)}</div>
             <div class="product-meta">${escapeHTML(p.category)} · Kintampo</div>
-            <div class="seller"><span class="avatar">${escapeHTML(String(p.seller).charAt(0).toUpperCase())}</span><span>${escapeHTML(p.seller)}</span></div>
+            <div class="seller" ${p.ownerId ? `data-seller="${escapeHTML(p.ownerId)}"` : ""}><span class="avatar">${escapeHTML(String(p.seller).charAt(0).toUpperCase())}</span><span>${escapeHTML(p.seller)}</span></div>
             <div class="card-actions">${contactBtns}${rep}${del}</div>
           </div>
         </article>`;
@@ -661,6 +672,42 @@
       }
     }
 
+    // Seller profile
+    const sellerModal = $("sellerModal");
+
+    function openSeller(ownerId){
+      const items = allProducts.filter(p => p.ownerId === ownerId);
+      if (!items.length) return;
+      const available = items.filter(p => !p.sold);
+      const newest = items.find(p => p.contact || p.phone); // list is newest first
+      const name = items[0].seller || "Student seller";
+      const uni = items[0].university || "";
+      const me = auth.currentUser;
+
+      let contactHTML = "";
+      if (newest && !me){
+        contactHTML = `<button class="wa wa-locked" data-login="1">🔒 Log in to contact seller</button>`;
+      } else if (newest){
+        contactHTML =
+          (newest.contact ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNumber(newest.contact)}">💬 WhatsApp</a>` : "") +
+          (newest.phone ? `<a class="call" href="tel:${escapeHTML(newest.phone)}">📞 Call</a>` : "");
+      }
+
+      $("sellerBody").innerHTML = `
+        <div class="seller-head">
+          <span class="avatar big">${escapeHTML(name.charAt(0).toUpperCase())}</span>
+          <div><b>${escapeHTML(name)}</b><br><small>${escapeHTML(uni)}</small></div>
+        </div>
+        <p class="sub" style="margin:10px 0">${available.length} item(s) for sale</p>
+        ${contactHTML ? `<div class="card-actions" style="margin-bottom:12px">${contactHTML}</div>` : ""}
+        ${available.map(p => `<div class="mine"><div><b>${escapeHTML(p.name)}</b><br><small>${money(p.price)} · ${escapeHTML(p.category)}</small></div></div>`).join("") || "<p class='sub'>No items for sale right now.</p>"}`;
+      sellerModal.classList.add("show");
+    }
+
+    function closeSeller(){ sellerModal.classList.remove("show"); }
+    $("sellerClose").addEventListener("click", closeSeller);
+    sellerModal.addEventListener("click", e => { if (e.target === sellerModal) closeSeller(); });
+
     // Edit a listing (owner only)
     const editModal = $("editModal");
     let editingId = null;
@@ -773,8 +820,11 @@
       if (toggleBtn){ setSold(toggleBtn.dataset.toggle, toggleBtn.dataset.sold === "1"); return; }
       const repBtn = e.target.closest("button[data-report]");
       if (repBtn){ openReport(repBtn.dataset.report); return; }
+      const sellerEl = e.target.closest(".seller[data-seller]");
+      if (sellerEl){ openSeller(sellerEl.dataset.seller); return; }
       const loginBtn = e.target.closest("button[data-login]");
       if (loginBtn){
+        sellerModal.classList.remove("show");
         showAccount();
         showToast("Log in to contact sellers.");
       }
