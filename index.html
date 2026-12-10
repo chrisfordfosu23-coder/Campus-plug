@@ -324,6 +324,22 @@
     </div>
   </div>
 
+  <!-- Edit listing modal (owner only) -->
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head"><h3>Edit listing</h3><button class="close" id="editClose" aria-label="Close">×</button></div>
+      <form id="editForm">
+        <div class="field"><label for="editName">Item or service name</label><input id="editName" required></div>
+        <div class="field"><label for="editPrice">Price (GH₵)</label><input id="editPrice" type="number" min="0" step="0.01" required></div>
+        <div class="field"><label for="editCategory">Category</label><select id="editCategory" required><option>Fashion</option><option>Electronics</option><option>Food</option><option>Books</option><option>Beauty</option><option>Services</option></select></div>
+        <div class="field"><label for="editWhatsapp">WhatsApp number</label><input id="editWhatsapp" type="tel" required></div>
+        <div class="field"><label for="editPhone">Phone number for calls (optional)</label><input id="editPhone" type="tel"></div>
+        <p class="sub" style="margin:0 0 12px">To change photos, delete this listing and post it again.</p>
+        <button class="btn btn-primary" style="width:100%" type="submit" id="editSubmit">Save changes</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Photo viewer: tap a listing photo to see all of its photos -->
   <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Listing photos">
     <div class="viewer-bar"><span id="viewerTitle"></span><button class="hdr" id="viewerClose">Close ✕</button></div>
@@ -588,6 +604,7 @@
               <span class="${p.sold ? "soldtag" : "availtag"}">${p.sold ? "Sold" : "Available"}</span>
             </div>
             <div class="mine-actions">
+              <button class="soldbtn" data-edit="${escapeHTML(p.id)}">Edit</button>
               <button class="soldbtn" data-toggle="${escapeHTML(p.id)}" data-sold="${p.sold ? "0" : "1"}">${p.sold ? "Mark available" : "Mark as sold"}</button>
               <button class="del" data-del="${escapeHTML(p.id)}">Delete</button>
             </div>
@@ -615,6 +632,53 @@
         showToast(friendlyError(err));
       }
     }
+
+    // Edit a listing (owner only)
+    const editModal = $("editModal");
+    let editingId = null;
+
+    function openEdit(id){
+      const p = allProducts.find(x => x.id === id);
+      if (!p) return;
+      editingId = id;
+      $("editName").value = p.name || "";
+      $("editPrice").value = p.price ?? "";
+      $("editCategory").value = p.category || "Services";
+      $("editWhatsapp").value = p.contact || "";
+      $("editPhone").value = p.phone || "";
+      editModal.classList.add("show");
+    }
+
+    function closeEdit(){
+      editModal.classList.remove("show");
+      editingId = null;
+    }
+
+    $("editClose").addEventListener("click", closeEdit);
+    editModal.addEventListener("click", e => { if (e.target === editModal) closeEdit(); });
+
+    $("editForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!auth.currentUser || !editingId) return;
+      const btn = $("editSubmit");
+      btn.disabled = true;
+      try {
+        await updateDoc(doc(db, "listings", editingId), {
+          name: $("editName").value.trim(),
+          price: Number($("editPrice").value),
+          category: $("editCategory").value,
+          contact: $("editWhatsapp").value.trim(),
+          phone: $("editPhone").value.trim()
+        });
+        closeEdit();
+        showToast("Listing updated.");
+        await loadListings();
+      } catch (err) {
+        showToast(friendlyError(err));
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     // Report a listing
     const reportModal = $("reportModal");
@@ -672,6 +736,8 @@
     document.addEventListener("click", e => {
       const delBtn = e.target.closest("button[data-del]");
       if (delBtn){ deleteListing(delBtn.dataset.del); return; }
+      const editBtn = e.target.closest("button[data-edit]");
+      if (editBtn){ openEdit(editBtn.dataset.edit); return; }
       const toggleBtn = e.target.closest("button[data-toggle]");
       if (toggleBtn){ setSold(toggleBtn.dataset.toggle, toggleBtn.dataset.sold === "1"); return; }
       const repBtn = e.target.closest("button[data-report]");
