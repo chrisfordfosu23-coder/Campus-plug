@@ -106,10 +106,25 @@
     .field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}
     .field input,.field select{width:100%;max-width:none;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff}
     .notice{background:#fff8e8;color:#825b12;border-radius:11px;padding:11px;font-size:11px;line-height:1.5;margin:13px 0}
-    .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:12px 17px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:20;font-size:13px;box-shadow:var(--shadow)}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:12px 17px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:30;font-size:13px;box-shadow:var(--shadow)}
     .toast.show{opacity:1;transform:translate(-50%,0)}
     @media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:43px}.hero-art{display:none}.categories{grid-template-columns:repeat(4,1fr)}.product-grid{grid-template-columns:repeat(3,1fr)}}
     @media(max-width:600px){.top-inner{padding:11px 15px}.top-links{display:none}.brand{font-size:19px}.top-actions .btn-outline{display:none}.hero{padding:39px 17px 44px}.hero-copy{font-size:15px}.container{padding:0 15px}.trust-strip{grid-template-columns:1fr;padding:13px 0}.trust-item{padding:11px}.categories{grid-template-columns:repeat(4,1fr);gap:8px}.category{padding:12px 4px;font-size:10px}.category .emoji{font-size:22px}.section-head h2{font-size:22px}.toolbar{flex-wrap:wrap}.searchbox{flex-basis:100%}.toolbar select{flex:1;max-width:none}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-art{height:125px;font-size:44px}.product-body{padding:10px}.product-title{font-size:12px}.product-price{font-size:14px}.product-meta{font-size:10px}.seller-cta{padding:22px;display:block}.seller-cta .btn{margin-top:17px}.footer-inner{display:block}.footer-inner small{display:block;margin-top:10px}}
+
+    /* Account screen */
+    .screen{display:none;position:fixed;inset:0;background:var(--bg);z-index:15;overflow:auto}
+    .screen.show{display:block}
+    .screen-top{background:var(--navy);color:#fff;padding:13px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .screen-body{max-width:460px;margin:28px auto;padding:0 18px 40px}
+    .card-box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+    .tabs{display:flex;gap:8px;margin-bottom:12px}
+    .tab{flex:1;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px;font-weight:750;color:var(--ink)}
+    .tab.active{background:var(--teal);border-color:var(--teal);color:var(--navy)}
+    .link-btn{background:none;border:0;color:var(--teal-dark);font-weight:750;padding:8px;text-decoration:underline}
+    .wa{display:inline-block;background:#25d366;color:#fff;text-decoration:none;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:800;margin-top:10px}
+    .del{border:0;background:#fde8e8;color:#b42318;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px;margin-left:6px}
+    .mine{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;font-size:14px}
+    .mine small{color:var(--muted)}
   </style>
 </head>
 <body>
@@ -118,11 +133,59 @@
       <a class="brand" href="#"><span class="brand-mark">C</span><span>Campus<em>Plug</em></span></a>
       <nav class="top-links"><a href="#marketplace">Explore</a><a href="#categories">Categories</a><a href="#sell">Become a seller</a></nav>
       <div class="top-actions">
-        <button class="btn btn-outline btn-small" id="authButton" style="color:#fff;border-color:#52617a">Log in</button>
+        <button class="btn btn-outline btn-small" id="authButton" style="color:#fff;border-color:#52617a">Account</button>
         <button class="btn btn-primary btn-small" onclick="openSellModal()">Start selling</button>
       </div>
     </div>
   </header>
+
+  <!-- Account screen: shown first when nobody is logged in -->
+  <div class="screen" id="accountScreen" role="dialog" aria-label="Account">
+    <div class="screen-top">
+      <span class="brand"><span class="brand-mark">C</span><span>Campus<em>Plug</em></span></span>
+      <button class="btn btn-outline btn-small" id="backToMarket" style="color:#fff;border-color:#52617a">Back to marketplace</button>
+    </div>
+    <div class="screen-body">
+
+      <div id="loginView">
+        <div class="card-box">
+          <h2 style="margin:0 0 4px;font-size:22px">Welcome to CampusPlug</h2>
+          <p style="color:var(--muted);font-size:13px;margin:0 0 14px">Log in or create an account to sell items and chat with sellers.</p>
+          <div class="tabs">
+            <button class="tab active" id="tabLogin" type="button">Log in</button>
+            <button class="tab" id="tabSignup" type="button">Sign up</button>
+          </div>
+          <form id="authForm">
+            <div class="field" id="nameField" style="display:none"><label for="authName">Full name</label><input id="authName" placeholder="e.g. Ama Mensah"></div>
+            <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" required></div>
+            <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" minlength="6" required></div>
+            <button class="btn btn-primary" style="width:100%" type="submit" id="authSubmit">Log in</button>
+          </form>
+        </div>
+        <div style="text-align:center"><button class="link-btn" id="guestBtn" type="button">Browse without an account</button></div>
+      </div>
+
+      <div id="profileView" style="display:none">
+        <div class="card-box">
+          <h2 style="margin:0 0 2px;font-size:22px">My profile</h2>
+          <p style="color:var(--muted);font-size:13px;margin:0 0 10px" id="profileEmail"></p>
+          <form id="profileForm">
+            <div class="field"><label for="profName">Full name</label><input id="profName" required></div>
+            <div class="field"><label for="profUni">University / institution</label><input id="profUni" required></div>
+            <div class="field"><label for="profWhatsapp">WhatsApp number</label><input id="profWhatsapp" type="tel" placeholder="e.g. 0241234567" required></div>
+            <button class="btn btn-primary" style="width:100%" type="submit">Save profile</button>
+          </form>
+        </div>
+        <div class="card-box">
+          <h3 style="margin:0 0 8px;font-size:17px">My listings</h3>
+          <div id="myListings"></div>
+          <button class="btn btn-primary" style="width:100%;margin-top:12px" id="newListingBtn" type="button">+ List an item</button>
+        </div>
+        <button class="btn btn-light" style="width:100%" id="logoutBtn" type="button">Log out</button>
+      </div>
+
+    </div>
+  </div>
 
   <main>
     <div class="hero-wrap">
@@ -206,7 +269,7 @@
         <div class="field"><label for="itemName">Product or service name</label><input id="itemName" required placeholder="e.g. Graphic design service"></div>
         <div class="field"><label for="itemPrice">Price (GH₵)</label><input id="itemPrice" type="number" min="0" step="0.01" required placeholder="e.g. 50"></div>
         <div class="field"><label for="itemCategory">Category</label><select id="itemCategory" required><option value="">Choose a category</option><option>Fashion</option><option>Electronics</option><option>Food</option><option>Books</option><option>Beauty</option><option>Services</option></select></div>
-        <div class="field"><label for="sellerUniversity">University / institution</label><input id="sellerUniversity" value="College of Health and Well-being, Kintampo" required></div>
+        <div class="field"><label for="sellerUniversity">University / institution</label><input id="sellerUniversity" required></div>
         <div class="field"><label for="sellerContact">WhatsApp number</label><input id="sellerContact" type="tel" placeholder="e.g. 0241234567" required></div>
         <div class="notice">Safety note: meet in a public campus location, inspect items before paying, and never share your mobile money PIN or verification codes.</div>
         <button class="btn btn-primary" style="width:100%" type="submit">Publish my listing</button>
@@ -214,73 +277,12 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-head"><h3 id="authTitle">Log in</h3><button class="close" onclick="document.getElementById('authModal').classList.remove('show')">×</button></div>
-      <form id="authForm">
-        <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" required></div>
-        <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" minlength="6" required></div>
-        <button class="btn btn-primary" style="width:100%" type="submit" id="authSubmit">Log in</button>
-      </form>
-      <p style="font-size:13px;text-align:center;margin-top:14px"><a href="#" id="authSwitch">New here? Create an account</a></p>
-    </div>
-  </div>
-
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    const sampleProducts = [
-      {name:"Everyday sneakers",price:180,category:"Fashion",emoji:"👟",seller:"Campus Closet",university:"College of Health and Well-being, Kintampo",featured:true},
-      {name:"Wireless headphones",price:95,category:"Electronics",emoji:"🎧",seller:"Tech Corner",university:"College of Health and Well-being, Kintampo",featured:true},
-      {name:"Lecture notes bundle",price:25,category:"Books",emoji:"📚",seller:"Study Hub",university:"College of Health and Well-being, Kintampo",featured:false},
-      {name:"Fresh lunch pack",price:35,category:"Food",emoji:"🍱",seller:"Ama's Kitchen",university:"College of Health and Well-being, Kintampo",featured:true},
-      {name:"Skincare essentials",price:65,category:"Beauty",emoji:"🧴",seller:"Glow Finds",university:"College of Health and Well-being, Kintampo",featured:false},
-      {name:"Poster & flyer design",price:50,category:"Services",emoji:"🎨",seller:"Creative Desk",university:"College of Health and Well-being, Kintampo",featured:false},
-      {name:"Classic backpack",price:120,category:"Fashion",emoji:"🎒",seller:"Campus Closet",university:"College of Health and Well-being, Kintampo",featured:false},
-      {name:"Power bank",price:110,category:"Electronics",emoji:"🔋",seller:"Tech Corner",university:"College of Health and Well-being, Kintampo",featured:false}
-    ];
-    let activeCategory = "All";
-    let allProducts = [...sampleProducts];
-    const grid = document.getElementById("productGrid");
-    const money = n => "GH₵" + Number(n).toLocaleString("en-GH",{maximumFractionDigits:2});
-    function renderProducts(){
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const uni = document.getElementById("universityFilter").value;
-      const sort = document.getElementById("sortFilter").value;
-      let items = allProducts.filter(p => (activeCategory==="All" || p.category===activeCategory) &&
-        (uni==="All" || p.university===uni) &&
-        [p.name,p.category,p.seller,p.university].some(v=>String(v).toLowerCase().includes(q)));
-      if(sort==="low") items.sort((a,b)=>a.price-b.price);
-      if(sort==="high") items.sort((a,b)=>b.price-a.price);
-      if(sort==="featured") items.sort((a,b)=>Number(b.featured)-Number(a.featured));
-      if(!items.length){grid.innerHTML='<div class="empty">No matching listings. Try another search or category.</div>';return;}
-      grid.innerHTML = items.map(p=>`<article class="product">
-        <div class="product-art"><span>${p.emoji}</span>${p.featured?'<span class="product-badge">★ Featured</span>':''}</div>
-        <div class="product-body"><p class="product-title">${escapeHTML(p.name)}</p><div class="product-price">${money(p.price)}</div>
-        <div class="product-meta"><span>${escapeHTML(p.category)}</span><span>Kintampo</span></div>
-        <div class="seller-line"><span class="avatar">${escapeHTML(String(p.seller).charAt(0))}</span><span>${escapeHTML(p.seller)}</span></div></div>
-      </article>`).join("");
-    }
-    function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-    document.getElementById("categoryList").addEventListener("click",e=>{
-      const btn=e.target.closest("button[data-category]");if(!btn)return;
-      activeCategory=btn.dataset.category;
-      document.querySelectorAll(".category").forEach(b=>b.classList.toggle("active",b===btn));
-      renderProducts();
-    });
-    ["searchInput","universityFilter","sortFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="searchInput"?"input":"change",renderProducts));
-    function openSellModal(){document.getElementById("sellModal").classList.add("show");}
-    function closeSellModal(){document.getElementById("sellModal").classList.remove("show");}
-    document.getElementById("sellModal").addEventListener("click",e=>{if(e.target.id==="sellModal")closeSellModal();});
-    let toastTimer;
-    function showToast(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3300);}
-    renderProducts();
-  </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDQ-yeezLMLuaGdQe9RN1I1INk9N9ZK0YM",
@@ -295,83 +297,311 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const authModal = document.getElementById("authModal");
-    const authButton = document.getElementById("authButton");
+    const UNI_DEFAULT = "College of Health and Well-being, Kintampo";
+    const sampleProducts = [
+      {name:"Everyday sneakers",price:180,category:"Fashion",emoji:"👟",seller:"Campus Closet",university:UNI_DEFAULT,featured:true},
+      {name:"Wireless headphones",price:95,category:"Electronics",emoji:"🎧",seller:"Tech Corner",university:UNI_DEFAULT,featured:true},
+      {name:"Lecture notes bundle",price:25,category:"Books",emoji:"📚",seller:"Study Hub",university:UNI_DEFAULT,featured:false},
+      {name:"Fresh lunch pack",price:35,category:"Food",emoji:"🍱",seller:"Ama's Kitchen",university:UNI_DEFAULT,featured:true},
+      {name:"Skincare essentials",price:65,category:"Beauty",emoji:"🧴",seller:"Glow Finds",university:UNI_DEFAULT,featured:false},
+      {name:"Poster & flyer design",price:50,category:"Services",emoji:"🎨",seller:"Creative Desk",university:UNI_DEFAULT,featured:false},
+      {name:"Classic backpack",price:120,category:"Fashion",emoji:"🎒",seller:"Campus Closet",university:UNI_DEFAULT,featured:false},
+      {name:"Power bank",price:110,category:"Electronics",emoji:"🔋",seller:"Tech Corner",university:UNI_DEFAULT,featured:false}
+    ];
+
+    let allProducts = [...sampleProducts];
+    let activeCategory = "All";
+    let profile = null;
+    let guest = false;
     let creatingAccount = false;
 
-    async function loadListings() {
+    const $ = id => document.getElementById(id);
+    const grid = $("productGrid");
+    const money = n => "GH₵" + Number(n).toLocaleString("en-GH", {maximumFractionDigits:2});
+    const escapeHTML = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+    function showToast(message){
+      const el = $("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => el.classList.remove("show"), 3300);
+    }
+
+    function friendlyError(err){
+      const code = err.code || "";
+      if (["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-login-credentials"].includes(code)) return "Email or password is incorrect.";
+      if (code === "auth/email-already-in-use") return "An account already exists with this email. Try logging in.";
+      if (code === "auth/weak-password") return "Password must be at least 6 characters.";
+      if (code === "auth/invalid-email") return "Please enter a valid email address.";
+      return err.message || "Something went wrong. Please try again.";
+    }
+
+    // Turns 0241234567 into 233241234567 for WhatsApp links
+    function waNumber(num){
+      let d = String(num).replace(/\D/g, "");
+      if (d.startsWith("0")) d = "233" + d.slice(1);
+      return d;
+    }
+
+    function renderProducts(){
+      const q = $("searchInput").value.trim().toLowerCase();
+      const uni = $("universityFilter").value;
+      const sort = $("sortFilter").value;
+      let items = allProducts.filter(p =>
+        (activeCategory === "All" || p.category === activeCategory) &&
+        (uni === "All" || p.university === uni) &&
+        [p.name, p.category, p.seller, p.university].some(v => String(v || "").toLowerCase().includes(q))
+      );
+      if (sort === "low") items.sort((a,b) => a.price - b.price);
+      if (sort === "high") items.sort((a,b) => b.price - a.price);
+      if (sort === "featured") items.sort((a,b) => Number(b.featured) - Number(a.featured));
+
+      if (!items.length){
+        grid.innerHTML = '<div class="empty">No matching listings yet. Be the first to list something!</div>';
+        return;
+      }
+
+      const me = auth.currentUser;
+      grid.innerHTML = items.map(p => {
+        const wa = p.contact
+          ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNumber(p.contact)}?text=${encodeURIComponent(`Hi, I saw "${p.name}" on CampusPlug. Is it still available?`)}">Chat on WhatsApp</a>`
+          : "";
+        const del = me && p.ownerId === me.uid
+          ? `<button class="del" data-del="${escapeHTML(p.id)}">Delete</button>`
+          : "";
+        return `<article class="product">
+          <div class="product-art"><span>${p.emoji}</span>${p.featured ? '<span class="product-badge">★ Featured</span>' : ''}</div>
+          <div class="product-body">
+            <p class="product-title">${escapeHTML(p.name)}</p>
+            <div class="product-price">${money(p.price)}</div>
+            <div class="product-meta"><span>${escapeHTML(p.category)}</span><span>Kintampo</span></div>
+            <div class="seller-line"><span class="avatar">${escapeHTML(String(p.seller).charAt(0).toUpperCase())}</span><span>${escapeHTML(p.seller)}</span></div>
+            ${wa}${del}
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    async function loadListings(){
       try {
         const snap = await getDocs(query(collection(db, "listings"), orderBy("createdAt", "desc")));
         const live = snap.docs.map(d => {
           const x = d.data();
-          return { name: x.name, price: x.price, category: x.category, emoji: "🛍️", seller: "Student seller", university: x.university, featured: false };
+          return {
+            id: d.id, name: x.name, price: x.price, category: x.category, emoji: "🛍️",
+            seller: x.sellerName || "Student seller", university: x.university,
+            contact: x.contact, ownerId: x.ownerId, featured: false
+          };
         });
         allProducts = [...live, ...sampleProducts];
       } catch (err) {
         console.error("Could not load listings:", err);
       }
       renderProducts();
+      renderMyListings();
     }
 
-    authButton.addEventListener("click", () => {
-      if (auth.currentUser) signOut(auth).then(() => showToast("Logged out."));
-      else authModal.classList.add("show");
-    });
+    function renderMyListings(){
+      const box = $("myListings");
+      if (!auth.currentUser) return;
+      const mine = allProducts.filter(p => p.ownerId === auth.currentUser.uid);
+      box.innerHTML = mine.length
+        ? mine.map(p => `<div class="mine">
+            <div><b>${escapeHTML(p.name)}</b><br><small>${money(p.price)} · ${escapeHTML(p.category)}</small></div>
+            <button class="del" data-del="${escapeHTML(p.id)}">Delete</button>
+          </div>`).join("")
+        : "<p style='color:var(--muted);font-size:13px'>You haven't listed anything yet.</p>";
+    }
 
-    onAuthStateChanged(auth, user => {
-      authButton.textContent = user ? "Log out" : "Log in";
-    });
-
-    document.getElementById("authSwitch").addEventListener("click", e => {
-      e.preventDefault();
-      creatingAccount = !creatingAccount;
-      document.getElementById("authTitle").textContent = creatingAccount ? "Create account" : "Log in";
-      document.getElementById("authSubmit").textContent = creatingAccount ? "Sign up" : "Log in";
-      e.target.textContent = creatingAccount ? "Already have an account? Log in" : "New here? Create an account";
-    });
-
-    document.getElementById("authForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
+    async function deleteListing(id){
+      if (!confirm("Delete this listing?")) return;
       try {
-        if (creatingAccount) await createUserWithEmailAndPassword(auth, email, password);
-        else await signInWithEmailAndPassword(auth, email, password);
-        authModal.classList.remove("show");
+        await deleteDoc(doc(db, "listings", id));
+        showToast("Listing deleted.");
+        await loadListings();
+      } catch (err) {
+        showToast(friendlyError(err));
+      }
+    }
+
+    // One click handler for every Delete button (marketplace and My listings)
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("button[data-del]");
+      if (btn) deleteListing(btn.dataset.del);
+    });
+
+    // Account screen
+    const screen = $("accountScreen");
+
+    function fillProfileForm(){
+      $("profName").value = profile?.name || "";
+      $("profUni").value = profile?.university || UNI_DEFAULT;
+      $("profWhatsapp").value = profile?.whatsapp || "";
+    }
+
+    function refreshAccountView(){
+      const user = auth.currentUser;
+      $("loginView").style.display = user ? "none" : "block";
+      $("profileView").style.display = user ? "block" : "none";
+      if (user){
+        $("profileEmail").textContent = user.email;
+        fillProfileForm();
+        renderMyListings();
+      }
+    }
+
+    function showAccount(){
+      refreshAccountView();
+      screen.classList.add("show");
+    }
+
+    function hideAccount(){
+      screen.classList.remove("show");
+    }
+
+    async function loadProfile(uid){
+      try {
+        const snap = await getDoc(doc(db, "users", uid));
+        profile = snap.exists() ? snap.data() : null;
+      } catch (err) {
+        console.error("Could not load profile:", err);
+        profile = null;
+      }
+      fillProfileForm();
+    }
+
+    onAuthStateChanged(auth, async user => {
+      if (user){
+        guest = false;
+        await loadProfile(user.uid);
+        hideAccount();
+        renderProducts();
+        renderMyListings();
+      } else {
+        profile = null;
+        if (guest) hideAccount();
+        else showAccount();
+      }
+    });
+
+    $("authButton").addEventListener("click", showAccount);
+    $("backToMarket").addEventListener("click", () => { guest = true; hideAccount(); });
+    $("guestBtn").addEventListener("click", () => { guest = true; hideAccount(); });
+
+    function setMode(signup){
+      creatingAccount = signup;
+      $("tabLogin").classList.toggle("active", !signup);
+      $("tabSignup").classList.toggle("active", signup);
+      $("nameField").style.display = signup ? "block" : "none";
+      $("authName").required = signup;
+      $("authSubmit").textContent = signup ? "Create account" : "Log in";
+    }
+    $("tabLogin").addEventListener("click", () => setMode(false));
+    $("tabSignup").addEventListener("click", () => setMode(true));
+    setMode(false);
+
+    $("authForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const email = $("authEmail").value.trim();
+      const password = $("authPassword").value;
+      const name = $("authName").value.trim();
+      try {
+        if (creatingAccount){
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await setDoc(doc(db, "users", cred.user.uid), {
+            name, university: UNI_DEFAULT, whatsapp: "", createdAt: serverTimestamp()
+          });
+          await loadProfile(cred.user.uid);
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
         e.target.reset();
         showToast("Welcome to CampusPlug!");
       } catch (err) {
-        showToast(err.message);
+        showToast(friendlyError(err));
       }
     });
 
-    document.getElementById("listingForm").addEventListener("submit", async e => {
+    $("profileForm").addEventListener("submit", async e => {
       e.preventDefault();
-      if (!auth.currentUser) {
-        authModal.classList.add("show");
+      if (!auth.currentUser) return;
+      const data = {
+        name: $("profName").value.trim(),
+        university: $("profUni").value.trim(),
+        whatsapp: $("profWhatsapp").value.trim(),
+        updatedAt: serverTimestamp()
+      };
+      try {
+        await setDoc(doc(db, "users", auth.currentUser.uid), data, { merge: true });
+        profile = data;
+        showToast("Profile saved.");
+      } catch (err) {
+        showToast(friendlyError(err));
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      guest = false;
+      await signOut(auth);
+      showToast("Logged out.");
+    });
+
+    // Sell modal
+    function openSellModal(){
+      if (!auth.currentUser){
+        showAccount();
         showToast("Log in to list an item.");
         return;
       }
+      $("sellerUniversity").value = profile?.university || UNI_DEFAULT;
+      $("sellerContact").value = profile?.whatsapp || "";
+      $("sellModal").classList.add("show");
+    }
+    function closeSellModal(){ $("sellModal").classList.remove("show"); }
+    window.openSellModal = openSellModal;
+    window.closeSellModal = closeSellModal;
+
+    $("newListingBtn").addEventListener("click", () => { hideAccount(); openSellModal(); });
+    $("sellModal").addEventListener("click", e => { if (e.target.id === "sellModal") closeSellModal(); });
+
+    $("listingForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const user = auth.currentUser;
+      if (!user){ showAccount(); return; }
       try {
         await addDoc(collection(db, "listings"), {
-          name: document.getElementById("itemName").value.trim(),
-          price: Number(document.getElementById("itemPrice").value),
-          category: document.getElementById("itemCategory").value,
-          university: document.getElementById("sellerUniversity").value.trim(),
-          contact: document.getElementById("sellerContact").value.trim(),
-          ownerId: auth.currentUser.uid,
+          name: $("itemName").value.trim(),
+          price: Number($("itemPrice").value),
+          category: $("itemCategory").value,
+          university: $("sellerUniversity").value.trim(),
+          contact: $("sellerContact").value.trim(),
+          sellerName: profile?.name || "Student seller",
+          ownerId: user.uid,
           createdAt: serverTimestamp()
         });
         closeSellModal();
         e.target.reset();
-        document.getElementById("sellerUniversity").value = "College of Health and Well-being, Kintampo";
         showToast("Your listing is published!");
-        loadListings();
+        await loadListings();
       } catch (err) {
-        showToast(err.message);
+        showToast(friendlyError(err));
       }
     });
 
+    // Marketplace filters
+    $("categoryList").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-category]");
+      if (!btn) return;
+      activeCategory = btn.dataset.category;
+      document.querySelectorAll(".category").forEach(b => b.classList.toggle("active", b === btn));
+      renderProducts();
+    });
+    ["searchInput","universityFilter","sortFilter"].forEach(id =>
+      $(id).addEventListener(id === "searchInput" ? "input" : "change", renderProducts)
+    );
+
+    renderProducts();
     loadListings();
   </script>
 </body>
