@@ -7,150 +7,158 @@
   <meta name="description" content="CampusPlug connects students to products and services around their university community.">
   <title>CampusPlug — Buy. Sell. Connect.</title>
   <style>
-    :root {
-      --navy:#101c36; --navy-2:#182849; --teal:#20b7a5; --teal-dark:#087f76;
-      --coral:#ff795f; --ink:#172238; --muted:#718096; --line:#e7ebf1;
-      --bg:#f5f7fb; --white:#fff; --shadow:0 14px 36px rgba(16,28,54,.09);
-      --radius:20px;
+    :root{
+      --navy:#101c36; --teal:#20b7a5; --teal-dark:#087f76; --ink:#172238;
+      --muted:#718096; --line:#e7ebf1; --bg:#f5f7fb; --shadow:0 10px 30px rgba(16,28,54,.08);
     }
     *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
     button,input,select{font:inherit}
     button{cursor:pointer}
+    a{color:inherit}
+
+    /* Top bar */
     .topbar{background:var(--navy);color:#fff}
-    .top-inner{max-width:1180px;margin:auto;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-    .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:21px;font-weight:850;letter-spacing:-.7px}
-    .brand-mark{width:34px;height:34px;border-radius:11px;background:var(--teal);display:grid;place-items:center;color:var(--navy);font-weight:950;font-size:19px}
-    .brand span em{color:var(--teal);font-style:normal}
-    .top-links{display:flex;gap:22px;align-items:center}
-    .top-links a{color:#d8e2f3;text-decoration:none;font-size:13px;font-weight:650}
-    .top-links a:hover{color:#fff}
-    .top-actions{display:flex;align-items:center;gap:9px}
-    .btn{border:0;border-radius:12px;padding:11px 16px;font-weight:750;transition:.2s}
-    .btn:hover{transform:translateY(-1px)}
+    .top-inner{max-width:1180px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font-size:20px;font-weight:850;letter-spacing:-.6px}
+    .brand-mark{width:32px;height:32px;border-radius:10px;background:var(--teal);display:grid;place-items:center;color:var(--navy);font-weight:950;font-size:18px}
+    .brand em{color:var(--teal);font-style:normal}
+    .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .hdr{background:transparent;color:#fff;border:1px solid #52617a;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700}
+    .btn{border:0;border-radius:12px;padding:11px 16px;font-weight:750}
     .btn-primary{background:var(--teal);color:var(--navy)}
-    .btn-light{background:#fff;color:var(--navy)}
-    .btn-outline{background:transparent;border:1px solid #cbd5e1;color:inherit}
-    .btn-small{padding:9px 12px;font-size:13px}
-    .hero-wrap{background:linear-gradient(125deg,#101c36 0%,#1b3155 68%,#0d716f 140%);color:#fff;overflow:hidden}
-    .hero{max-width:1180px;margin:auto;padding:56px 22px 62px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
-    .eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(32,183,165,.14);border:1px solid rgba(32,183,165,.35);color:#8df0df;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:800;letter-spacing:.4px}
-    h1{font-size:clamp(38px,5vw,62px);line-height:1.04;letter-spacing:-2.5px;margin:19px 0 16px;max-width:650px}
-    h1 span{color:#64dfce}
-    .hero-copy{color:#d2dced;font-size:17px;line-height:1.7;max-width:550px;margin:0 0 25px}
-    .hero-buttons{display:flex;gap:11px;flex-wrap:wrap}
-    .hero-note{font-size:12px;color:#b8c8dd;margin-top:17px}
-    .hero-art{position:relative;min-height:300px;display:grid;place-items:center}
-    .hero-card{width:min(100%,370px);background:#fff;color:var(--ink);border-radius:25px;padding:18px;box-shadow:0 25px 65px rgba(0,0,0,.25);transform:rotate(2deg)}
-    .hero-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-    .hero-card-top strong{font-size:14px}
-    .pill{background:#e6fbf7;color:#087f76;border-radius:99px;padding:6px 9px;font-size:10px;font-weight:800}
-    .mini-search{border:1px solid var(--line);border-radius:10px;padding:10px;color:#98a3b4;font-size:11px;margin-bottom:13px}
-    .mini-products{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .mini-product{background:#f5f7fb;border-radius:13px;padding:9px}
-    .mini-visual{height:75px;border-radius:9px;display:grid;place-items:center;font-size:35px;background:#e9f1fb}
-    .mini-product:nth-child(2) .mini-visual{background:#fff0e9}
-    .mini-product:nth-child(3) .mini-visual{background:#e8f8f2}
-    .mini-product:nth-child(4) .mini-visual{background:#f3edff}
-    .mini-product b{display:block;font-size:11px;margin-top:7px}
-    .mini-product small{color:var(--muted);font-size:10px}
-    .floating-tag{position:absolute;background:#fff;color:var(--navy);border-radius:13px;padding:12px 14px;box-shadow:var(--shadow);font-size:12px;font-weight:800}
-    .tag-one{top:12px;right:0}.tag-two{bottom:8px;left:0}
-    .container{max-width:1180px;margin:auto;padding:0 22px}
-    .trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:-1px;padding:18px 0}
-    .trust-item{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px}
-    .trust-icon{width:38px;height:38px;border-radius:12px;background:#e8f8f5;display:grid;place-items:center;font-size:18px}
-    .trust-item strong{display:block;font-size:13px}.trust-item small{color:var(--muted);font-size:11px}
-    section{padding:36px 0}
-    .section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:19px}
-    .section-head h2{font-size:25px;letter-spacing:-.8px;margin:0 0 5px}
-    .section-head p{margin:0;color:var(--muted);font-size:13px}
-    .categories{display:grid;grid-template-columns:repeat(7,1fr);gap:11px}
-    .category{border:1px solid var(--line);background:#fff;border-radius:16px;padding:15px 8px;text-align:center;color:var(--ink);font-weight:750;font-size:12px}
-    .category .emoji{display:block;font-size:25px;margin-bottom:8px}
+    .btn-light{background:#fff;color:var(--navy);border:1px solid var(--line)}
+    .btn-small{padding:8px 12px;font-size:13px;border-radius:10px}
+    .btn:disabled{opacity:.6}
+
+    /* Shared bits */
+    .wrap{max-width:1180px;margin:auto;padding:0 20px}
+    section{padding:28px 0}
+    h2{font-size:22px;letter-spacing:-.5px;margin:0 0 4px}
+    .sub{margin:0;color:var(--muted);font-size:13px}
+    .pill{background:#e6fbf7;color:var(--teal-dark);border-radius:99px;padding:5px 10px;font-size:11px;font-weight:800;white-space:nowrap}
+    .field{margin:12px 0}
+    .field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}
+    .field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;font-size:15px}
+    .notice{background:#fff8e8;color:#825b12;border-radius:11px;padding:11px;font-size:12px;line-height:1.5;margin:12px 0}
+    .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
+
+    /* Hero */
+    .hero{background:linear-gradient(125deg,#101c36 0%,#1b3155 70%,#0d716f 140%);color:#fff;padding:48px 0 52px}
+    .hero h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-2px;margin:14px 0}
+    .hero h1 span{color:#64dfce}
+    .hero p{color:#d2dced;font-size:16px;line-height:1.6;max-width:560px;margin:0 0 22px}
+    .eyebrow{display:inline-block;background:rgba(32,183,165,.15);color:#8df0df;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:800}
+    .hero-buttons{display:flex;gap:10px;flex-wrap:wrap}
+    .hero small{display:block;margin-top:16px;color:#b8c8dd;font-size:12px}
+
+    /* Categories */
+    .categories{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+    .category{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 6px;text-align:center;font-weight:750;font-size:12px}
+    .category .emoji{display:block;font-size:22px;margin-bottom:6px}
     .category.active,.category:hover{border-color:var(--teal);background:#effcf9}
-    .toolbar{display:flex;gap:10px;align-items:center;margin:18px 0 16px}
+
+    /* Marketplace */
+    .toolbar{display:flex;gap:10px;align-items:center;margin:16px 0}
     .searchbox{flex:1;position:relative}
-    .searchbox input{width:100%;border:1px solid var(--line);border-radius:13px;padding:13px 14px 13px 42px;background:#fff;outline:none}
-    .searchbox input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(32,183,165,.12)}
-    .search-symbol{position:absolute;left:14px;top:11px;color:#8a96a8}
-    select{border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px;color:var(--ink);max-width:190px}
-    .product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-    .product{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;transition:.2s}
-    .product:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-    .product-art{height:155px;display:grid;place-items:center;font-size:54px;background:#edf3fa;position:relative}
+    .searchbox input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 38px;background:#fff;outline:none;font-size:15px}
+    .searchbox input:focus{border-color:var(--teal)}
+    .search-symbol{position:absolute;left:13px;top:11px;color:#8a96a8}
+    select{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;max-width:190px;font-size:14px}
+    .product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .product{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+    .product-art{height:140px;display:grid;place-items:center;font-size:50px;background:#edf3fa;position:relative}
     .product:nth-child(4n+2) .product-art{background:#fff0e9}
     .product:nth-child(4n+3) .product-art{background:#e9f8f2}
     .product:nth-child(4n+4) .product-art{background:#f3efff}
-    .product-badge{position:absolute;top:11px;left:11px;background:#fff;border-radius:99px;padding:5px 8px;font-size:10px;font-weight:800}
-    .product-body{padding:13px}
-    .product-title{font-weight:800;font-size:14px;margin:0 0 6px}
+    .badge{position:absolute;top:10px;left:10px;background:#fff;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:800}
+    .product-body{padding:12px}
+    .product-title{font-weight:800;font-size:14px;margin:0 0 4px}
     .product-price{font-weight:900;color:var(--teal-dark);font-size:16px}
-    .product-meta{color:var(--muted);font-size:11px;margin-top:8px;display:flex;justify-content:space-between;gap:5px}
-    .seller-line{border-top:1px solid #f0f2f6;margin-top:11px;padding-top:10px;display:flex;align-items:center;gap:7px;font-size:11px;color:#64748b}
-    .avatar{width:25px;height:25px;border-radius:50%;background:#e2eaf5;display:grid;place-items:center;font-weight:850;color:var(--navy)}
-    .empty{grid-column:1/-1;background:#fff;border:1px dashed #cbd5e1;border-radius:16px;padding:35px;text-align:center;color:var(--muted)}
-    .seller-cta{background:var(--navy);color:#fff;border-radius:23px;padding:30px;display:flex;justify-content:space-between;align-items:center;gap:22px;margin:25px 0 45px}
-    .seller-cta h2{margin:0 0 8px;font-size:24px}.seller-cta p{color:#c5d2e5;margin:0;font-size:13px;line-height:1.6;max-width:560px}
-    footer{background:#0b1428;color:#d5deeb;padding:30px 0}
-    .footer-inner{display:flex;justify-content:space-between;gap:20px;align-items:center}
-    footer small{color:#94a3b8}
-    .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(8,16,32,.62);z-index:10;padding:18px;align-items:center;justify-content:center}
-    .modal-backdrop.show{display:flex}
-    .modal{width:min(100%,490px);background:#fff;border-radius:20px;padding:23px;max-height:90vh;overflow:auto;box-shadow:0 25px 80px rgba(0,0,0,.3)}
-    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-    .modal-head h3{margin:0;font-size:21px}
-    .close{border:0;background:#f0f3f8;border-radius:9px;width:34px;height:34px;font-size:20px}
-    .field{margin:12px 0}
-    .field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}
-    .field input,.field select{width:100%;max-width:none;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff}
-    .notice{background:#fff8e8;color:#825b12;border-radius:11px;padding:11px;font-size:11px;line-height:1.5;margin:13px 0}
-    .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:12px 17px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:30;font-size:13px;box-shadow:var(--shadow)}
-    .toast.show{opacity:1;transform:translate(-50%,0)}
-    @media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:43px}.hero-art{display:none}.categories{grid-template-columns:repeat(4,1fr)}.product-grid{grid-template-columns:repeat(3,1fr)}}
-    @media(max-width:600px){.top-inner{padding:11px 15px}.top-links{display:none}.brand{font-size:19px}.top-actions .btn-outline{display:none}.hero{padding:39px 17px 44px}.hero-copy{font-size:15px}.container{padding:0 15px}.trust-strip{grid-template-columns:1fr;padding:13px 0}.trust-item{padding:11px}.categories{grid-template-columns:repeat(4,1fr);gap:8px}.category{padding:12px 4px;font-size:10px}.category .emoji{font-size:22px}.section-head h2{font-size:22px}.toolbar{flex-wrap:wrap}.searchbox{flex-basis:100%}.toolbar select{flex:1;max-width:none}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-art{height:125px;font-size:44px}.product-body{padding:10px}.product-title{font-size:12px}.product-price{font-size:14px}.product-meta{font-size:10px}.seller-cta{padding:22px;display:block}.seller-cta .btn{margin-top:17px}.footer-inner{display:block}.footer-inner small{display:block;margin-top:10px}}
+    .product-meta{color:var(--muted);font-size:11px;margin-top:6px}
+    .seller{display:flex;align-items:center;gap:7px;border-top:1px solid #f0f2f6;margin-top:10px;padding-top:10px;font-size:12px;color:#64748b}
+    .avatar{width:24px;height:24px;border-radius:50%;background:#e2eaf5;display:grid;place-items:center;font-weight:850;color:var(--navy);font-size:12px}
+    .wa{display:inline-block;background:#25d366;color:#fff;text-decoration:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px}
+    .del{border:0;background:#fde8e8;color:#b42318;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px}
+    .empty{grid-column:1/-1;background:#fff;border:1px dashed #cbd5e1;border-radius:16px;padding:30px;text-align:center;color:var(--muted)}
 
-    /* Account screen */
+    /* Sell CTA */
+    .cta{background:var(--navy);color:#fff;border-radius:20px;padding:26px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin:24px 0 40px}
+    .cta h2{color:#fff}
+    .cta p{color:#c5d2e5;font-size:13px;margin:0;max-width:540px;line-height:1.6}
+
+    footer{background:#0b1428;color:#94a3b8;padding:24px 0;font-size:12px}
+    footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+
+    /* Full-screen account page */
     .screen{display:none;position:fixed;inset:0;background:var(--bg);z-index:15;overflow:auto}
     .screen.show{display:block}
-    .screen-top{background:var(--navy);color:#fff;padding:13px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-    .screen-body{max-width:460px;margin:28px auto;padding:0 18px 40px}
-    .card-box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
-    .tabs{display:flex;gap:8px;margin-bottom:12px}
-    .tab{flex:1;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px;font-weight:750;color:var(--ink)}
+    .screen-top{background:var(--navy);color:#fff;padding:12px 20px}
+    .screen-top .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .screen-body{max-width:440px;margin:24px auto;padding:0 18px 40px}
+    .tabs{display:flex;gap:8px;margin-bottom:6px}
+    .tab{flex:1;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px;font-weight:750}
     .tab.active{background:var(--teal);border-color:var(--teal);color:var(--navy)}
-    .link-btn{background:none;border:0;color:var(--teal-dark);font-weight:750;padding:8px;text-decoration:underline}
-    .wa{display:inline-block;background:#25d366;color:#fff;text-decoration:none;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:800;margin-top:10px}
-    .del{border:0;background:#fde8e8;color:#b42318;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px;margin-left:6px}
-    .mine{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;font-size:14px}
+    .link-btn{background:none;border:0;color:var(--teal-dark);font-weight:750;padding:10px;text-decoration:underline;display:block;margin:10px auto 0}
+    .mine{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
+    .mine:last-child{border-bottom:0}
     .mine small{color:var(--muted)}
+
+    /* Modal (sell form) */
+    .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(8,16,32,.6);z-index:20;padding:18px;align-items:center;justify-content:center}
+    .modal-backdrop.show{display:flex}
+    .modal{width:min(100%,460px);background:#fff;border-radius:18px;padding:22px;max-height:90vh;overflow:auto}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .modal-head h3{margin:0;font-size:19px}
+    .close{border:0;background:#f0f3f8;border-radius:9px;width:32px;height:32px;font-size:18px}
+
+    .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:30;font-size:13px;max-width:90vw;text-align:center}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+
+    @media(max-width:900px){
+      .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .categories{grid-template-columns:repeat(4,1fr)}
+    }
+    @media(max-width:520px){
+      .hdr{padding:7px 9px;font-size:12px}
+      .brand{font-size:18px}
+      .hero{padding:34px 0 38px}
+      .product-art{height:110px;font-size:40px}
+      .product-grid{gap:10px}
+      .toolbar{flex-wrap:wrap}
+      .searchbox{flex-basis:100%}
+      select{flex:1;max-width:none}
+    }
   </style>
 </head>
 <body>
+
   <header class="topbar">
     <div class="top-inner">
       <a class="brand" href="#"><span class="brand-mark">C</span><span>Campus<em>Plug</em></span></a>
-      <nav class="top-links"><a href="#marketplace">Explore</a><a href="#categories">Categories</a><a href="#sell">Become a seller</a></nav>
       <div class="top-actions">
-        <button class="btn btn-outline btn-small" id="authButton" style="color:#fff;border-color:#52617a">Account</button>
-        <button class="btn btn-primary btn-small" onclick="openSellModal()">Start selling</button>
+        <button class="hdr" id="loginBtn">Log in</button>
+        <button class="hdr" id="accountBtn">My account</button>
+        <button class="hdr" id="headerLogout">Log out</button>
+        <button class="btn btn-primary btn-small" onclick="openSellModal()">+ Sell an item</button>
       </div>
     </div>
   </header>
 
-  <!-- Account screen: shown first when nobody is logged in -->
-  <div class="screen" id="accountScreen" role="dialog" aria-label="Account">
+  <!-- Account page: login when logged out, profile and listings when logged in -->
+  <div class="screen" id="accountScreen">
     <div class="screen-top">
-      <span class="brand"><span class="brand-mark">C</span><span>Campus<em>Plug</em></span></span>
-      <button class="btn btn-outline btn-small" id="backToMarket" style="color:#fff;border-color:#52617a">Back to marketplace</button>
+      <div class="wrap">
+        <button class="hdr" id="backToMarket">← Marketplace</button>
+        <button class="hdr" id="screenLogout" style="display:none">Log out</button>
+      </div>
     </div>
-    <div class="screen-body">
 
+    <div class="screen-body">
       <div id="loginView">
-        <div class="card-box">
-          <h2 style="margin:0 0 4px;font-size:22px">Welcome to CampusPlug</h2>
-          <p style="color:var(--muted);font-size:13px;margin:0 0 14px">Log in or create an account to sell items and chat with sellers.</p>
+        <div class="card">
+          <h2>Welcome to CampusPlug</h2>
+          <p class="sub" style="margin-bottom:14px">Log in or create an account to sell items and chat with sellers.</p>
           <div class="tabs">
             <button class="tab active" id="tabLogin" type="button">Log in</button>
             <button class="tab" id="tabSignup" type="button">Sign up</button>
@@ -158,17 +166,21 @@
           <form id="authForm">
             <div class="field" id="nameField" style="display:none"><label for="authName">Full name</label><input id="authName" placeholder="e.g. Ama Mensah"></div>
             <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" required></div>
-            <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" minlength="6" required></div>
-            <button class="btn btn-primary" style="width:100%" type="submit" id="authSubmit">Log in</button>
+            <div class="field"><label for="authPassword">Password (6+ characters)</label><input id="authPassword" type="password" minlength="6" required></div>
+            <button class="btn btn-primary" style="width:100%;margin-top:6px" type="submit" id="authSubmit">Log in</button>
           </form>
         </div>
-        <div style="text-align:center"><button class="link-btn" id="guestBtn" type="button">Browse without an account</button></div>
+        <button class="link-btn" id="guestBtn" type="button">Browse without an account</button>
       </div>
 
-      <div id="profileView" style="display:none">
-        <div class="card-box">
-          <h2 style="margin:0 0 2px;font-size:22px">My profile</h2>
-          <p style="color:var(--muted);font-size:13px;margin:0 0 10px" id="profileEmail"></p>
+      <div id="accountView" style="display:none">
+        <div class="card">
+          <h2 id="accountHello">Hi</h2>
+          <p class="sub" id="accountEmail"></p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:16px">My profile</h3>
           <form id="profileForm">
             <div class="field"><label for="profName">Full name</label><input id="profName" required></div>
             <div class="field"><label for="profUni">University / institution</label><input id="profUni" required></div>
@@ -176,58 +188,35 @@
             <button class="btn btn-primary" style="width:100%" type="submit">Save profile</button>
           </form>
         </div>
-        <div class="card-box">
-          <h3 style="margin:0 0 8px;font-size:17px">My listings</h3>
-          <div id="myListings"></div>
-          <button class="btn btn-primary" style="width:100%;margin-top:12px" id="newListingBtn" type="button">+ List an item</button>
-        </div>
-        <button class="btn btn-light" style="width:100%" id="logoutBtn" type="button">Log out</button>
-      </div>
 
+        <div class="card">
+          <h3 style="margin:0 0 8px;font-size:16px">My listings</h3>
+          <div id="myListings"></div>
+          <button class="btn btn-primary" style="width:100%;margin-top:12px" id="newListingBtn" type="button">+ Sell an item</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <main>
-    <div class="hero-wrap">
-      <div class="hero">
-        <div>
-          <div class="eyebrow">🎓 BUILT FOR CAMPUS LIFE IN GHANA</div>
-          <h1>Your campus.<br><span>Your marketplace.</span></h1>
-          <p class="hero-copy">Discover products, find student services and support campus businesses — all in one place.</p>
-          <div class="hero-buttons">
-            <button class="btn btn-primary" onclick="document.getElementById('marketplace').scrollIntoView({behavior:'smooth'})">Explore marketplace →</button>
-            <button class="btn btn-light" onclick="openSellModal()">Become a seller</button>
-          </div>
-          <div class="hero-note">Pilot community: College of Health and Well-being, Kintampo.</div>
+    <section class="hero">
+      <div class="wrap">
+        <span class="eyebrow">🎓 Built for campus life in Ghana</span>
+        <h1>Your campus.<br><span>Your marketplace.</span></h1>
+        <p>Find products, student services and campus businesses — all in one place.</p>
+        <div class="hero-buttons">
+          <button class="btn btn-primary" onclick="document.getElementById('marketplace').scrollIntoView({behavior:'smooth'})">Browse items</button>
+          <button class="btn btn-light" onclick="openSellModal()">Sell an item</button>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="floating-tag tag-one">✨ Discover student businesses</div>
-          <div class="hero-card">
-            <div class="hero-card-top"><strong>Explore CampusPlug</strong><span class="pill">CAMPUS FINDS</span></div>
-            <div class="mini-search">⌕ &nbsp; What are you looking for?</div>
-            <div class="mini-products">
-              <div class="mini-product"><div class="mini-visual">👟</div><b>Everyday sneakers</b><small>Fashion</small></div>
-              <div class="mini-product"><div class="mini-visual">🎧</div><b>Wireless headphones</b><small>Electronics</small></div>
-              <div class="mini-product"><div class="mini-visual">📚</div><b>Study essentials</b><small>Books</small></div>
-              <div class="mini-product"><div class="mini-visual">🍱</div><b>Campus meals</b><small>Food</small></div>
-            </div>
-          </div>
-          <div class="floating-tag tag-two">🤝 Buy local. Grow together.</div>
-        </div>
+        <small>Pilot community: College of Health and Well-being, Kintampo.</small>
       </div>
-    </div>
+    </section>
 
-    <div class="container">
-      <div class="trust-strip">
-        <div class="trust-item"><div class="trust-icon">🏫</div><div><strong>Campus communities</strong><small>Discover by university</small></div></div>
-        <div class="trust-item"><div class="trust-icon">🛍️</div><div><strong>Student sellers</strong><small>Support campus businesses</small></div></div>
-        <div class="trust-item"><div class="trust-icon">🔎</div><div><strong>Easy discovery</strong><small>Find what you need</small></div></div>
-      </div>
-
-      <section id="categories">
-        <div class="section-head"><div><h2>Browse categories</h2><p>Find something useful for campus life.</p></div></div>
-        <div class="categories" id="categoryList">
-          <button class="category active" data-category="All"><span class="emoji">✨</span>All items</button>
+    <div class="wrap">
+      <section>
+        <h2>Browse categories</h2>
+        <div class="categories" id="categoryList" style="margin-top:12px">
+          <button class="category active" data-category="All"><span class="emoji">✨</span>All</button>
           <button class="category" data-category="Fashion"><span class="emoji">👟</span>Fashion</button>
           <button class="category" data-category="Electronics"><span class="emoji">🎧</span>Electronics</button>
           <button class="category" data-category="Food"><span class="emoji">🍱</span>Food</button>
@@ -237,42 +226,48 @@
         </div>
       </section>
 
-      <section id="marketplace" style="padding-top:12px">
-        <div class="section-head"><div><h2>Explore the marketplace</h2><p>Listings from students and sample items.</p></div><span class="pill">KINTAMPO PILOT</span></div>
+      <section id="marketplace" style="padding-top:0">
         <div class="toolbar">
-          <div class="searchbox"><span class="search-symbol">⌕</span><input id="searchInput" type="search" placeholder="Search products, services or sellers..."></div>
+          <div class="searchbox"><span class="search-symbol">⌕</span><input id="searchInput" type="search" placeholder="Search items, services or sellers"></div>
           <select id="universityFilter" aria-label="Filter by university">
             <option value="All">All universities</option>
-            <option value="College of Health and Well-being, Kintampo">Kintampo pilot</option>
+            <option value="College of Health and Well-being, Kintampo">Kintampo</option>
           </select>
-          <select id="sortFilter" aria-label="Sort listings">
-            <option value="featured">Featured first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
+          <select id="sortFilter" aria-label="Sort">
+            <option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
           </select>
         </div>
         <div class="product-grid" id="productGrid"></div>
       </section>
 
-      <div class="seller-cta" id="sell">
-        <div><h2>Have something to sell?</h2><p>Reach students in your campus community. Create a listing and let more people discover your products or services.</p></div>
-        <button class="btn btn-primary" onclick="openSellModal()">List your first item →</button>
+      <div class="cta" id="sell">
+        <div>
+          <h2>Have something to sell?</h2>
+          <p>Create a listing and reach students on your campus. Buyers contact you directly on WhatsApp.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openSellModal()">List an item →</button>
       </div>
     </div>
   </main>
 
-  <footer><div class="container footer-inner"><a class="brand" href="#"><span class="brand-mark">C</span><span>Campus<em>Plug</em></span></a><small>© 2026 CampusPlug. Buy. Sell. Connect. Grow.</small><small>Independent student marketplace concept · Ghana</small></div></footer>
+  <footer>
+    <div class="wrap">
+      <span>© 2026 CampusPlug · Independent student marketplace concept · Ghana</span>
+    </div>
+  </footer>
 
-  <div class="modal-backdrop" id="sellModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <!-- Sell modal -->
+  <div class="modal-backdrop" id="sellModal" role="dialog" aria-modal="true">
     <div class="modal">
-      <div class="modal-head"><h3 id="modalTitle">List an item</h3><button class="close" onclick="closeSellModal()" aria-label="Close">×</button></div>
-      <p style="color:#718096;font-size:13px;margin-top:0">Your listing is saved to your account and published on CampusPlug.</p>
+      <div class="modal-head"><h3>List an item</h3><button class="close" onclick="closeSellModal()" aria-label="Close">×</button></div>
       <form id="listingForm">
-        <div class="field"><label for="itemName">Product or service name</label><input id="itemName" required placeholder="e.g. Graphic design service"></div>
+        <div class="field"><label for="itemName">Item or service name</label><input id="itemName" required placeholder="e.g. Graphic design service"></div>
         <div class="field"><label for="itemPrice">Price (GH₵)</label><input id="itemPrice" type="number" min="0" step="0.01" required placeholder="e.g. 50"></div>
         <div class="field"><label for="itemCategory">Category</label><select id="itemCategory" required><option value="">Choose a category</option><option>Fashion</option><option>Electronics</option><option>Food</option><option>Books</option><option>Beauty</option><option>Services</option></select></div>
         <div class="field"><label for="sellerUniversity">University / institution</label><input id="sellerUniversity" required></div>
         <div class="field"><label for="sellerContact">WhatsApp number</label><input id="sellerContact" type="tel" placeholder="e.g. 0241234567" required></div>
-        <div class="notice">Safety note: meet in a public campus location, inspect items before paying, and never share your mobile money PIN or verification codes.</div>
-        <button class="btn btn-primary" style="width:100%" type="submit">Publish my listing</button>
+        <div class="notice">Safety: meet in a public campus place, check the item before you pay, and never share your mobile money PIN or verification codes.</div>
+        <button class="btn btn-primary" style="width:100%" type="submit">Publish listing</button>
       </form>
     </div>
   </div>
@@ -337,13 +332,27 @@
       return err.message || "Something went wrong. Please try again.";
     }
 
-    // Turns 0241234567 into 233241234567 for WhatsApp links
+    // 0241234567 becomes 233241234567 for WhatsApp links
     function waNumber(num){
       let d = String(num).replace(/\D/g, "");
       if (d.startsWith("0")) d = "233" + d.slice(1);
       return d;
     }
 
+    function firstName(user){
+      const name = profile?.name || (user?.email || "").split("@")[0];
+      return name.split(" ")[0] || "there";
+    }
+
+    // Header buttons
+    function setHeader(user){
+      $("loginBtn").style.display = user ? "none" : "inline-block";
+      $("accountBtn").style.display = user ? "inline-block" : "none";
+      $("headerLogout").style.display = user ? "inline-block" : "none";
+      if (user) $("accountBtn").textContent = "👤 " + firstName(user);
+    }
+
+    // Marketplace
     function renderProducts(){
       const q = $("searchInput").value.trim().toLowerCase();
       const uni = $("universityFilter").value;
@@ -358,25 +367,25 @@
       if (sort === "featured") items.sort((a,b) => Number(b.featured) - Number(a.featured));
 
       if (!items.length){
-        grid.innerHTML = '<div class="empty">No matching listings yet. Be the first to list something!</div>';
+        grid.innerHTML = '<div class="empty">No matching items yet. Be the first to list something!</div>';
         return;
       }
 
       const me = auth.currentUser;
       grid.innerHTML = items.map(p => {
         const wa = p.contact
-          ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNumber(p.contact)}?text=${encodeURIComponent(`Hi, I saw "${p.name}" on CampusPlug. Is it still available?`)}">Chat on WhatsApp</a>`
+          ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNumber(p.contact)}?text=${encodeURIComponent(`Hi, I saw "${p.name}" on CampusPlug. Is it still available?`)}">💬 Chat on WhatsApp</a>`
           : "";
         const del = me && p.ownerId === me.uid
           ? `<button class="del" data-del="${escapeHTML(p.id)}">Delete</button>`
           : "";
         return `<article class="product">
-          <div class="product-art"><span>${p.emoji}</span>${p.featured ? '<span class="product-badge">★ Featured</span>' : ''}</div>
+          <div class="product-art"><span>${p.emoji}</span>${p.featured ? '<span class="badge">★ Featured</span>' : ''}</div>
           <div class="product-body">
             <p class="product-title">${escapeHTML(p.name)}</p>
             <div class="product-price">${money(p.price)}</div>
-            <div class="product-meta"><span>${escapeHTML(p.category)}</span><span>Kintampo</span></div>
-            <div class="seller-line"><span class="avatar">${escapeHTML(String(p.seller).charAt(0).toUpperCase())}</span><span>${escapeHTML(p.seller)}</span></div>
+            <div class="product-meta">${escapeHTML(p.category)} · Kintampo</div>
+            <div class="seller"><span class="avatar">${escapeHTML(String(p.seller).charAt(0).toUpperCase())}</span><span>${escapeHTML(p.seller)}</span></div>
             ${wa}${del}
           </div>
         </article>`;
@@ -404,14 +413,15 @@
 
     function renderMyListings(){
       const box = $("myListings");
-      if (!auth.currentUser) return;
-      const mine = allProducts.filter(p => p.ownerId === auth.currentUser.uid);
+      const user = auth.currentUser;
+      if (!user){ box.innerHTML = ""; return; }
+      const mine = allProducts.filter(p => p.ownerId === user.uid);
       box.innerHTML = mine.length
         ? mine.map(p => `<div class="mine">
             <div><b>${escapeHTML(p.name)}</b><br><small>${money(p.price)} · ${escapeHTML(p.category)}</small></div>
             <button class="del" data-del="${escapeHTML(p.id)}">Delete</button>
           </div>`).join("")
-        : "<p style='color:var(--muted);font-size:13px'>You haven't listed anything yet.</p>";
+        : "<p class='sub'>You haven't listed anything yet.</p>";
     }
 
     async function deleteListing(id){
@@ -425,13 +435,13 @@
       }
     }
 
-    // One click handler for every Delete button (marketplace and My listings)
+    // One handler for every Delete button
     document.addEventListener("click", e => {
       const btn = e.target.closest("button[data-del]");
       if (btn) deleteListing(btn.dataset.del);
     });
 
-    // Account screen
+    // Account page
     const screen = $("accountScreen");
 
     function fillProfileForm(){
@@ -440,25 +450,21 @@
       $("profWhatsapp").value = profile?.whatsapp || "";
     }
 
-    function refreshAccountView(){
+    function showAccount(){
       const user = auth.currentUser;
       $("loginView").style.display = user ? "none" : "block";
-      $("profileView").style.display = user ? "block" : "none";
+      $("accountView").style.display = user ? "block" : "none";
+      $("screenLogout").style.display = user ? "inline-block" : "none";
       if (user){
-        $("profileEmail").textContent = user.email;
+        $("accountHello").textContent = "Hi, " + firstName(user);
+        $("accountEmail").textContent = user.email;
         fillProfileForm();
         renderMyListings();
       }
-    }
-
-    function showAccount(){
-      refreshAccountView();
       screen.classList.add("show");
     }
 
-    function hideAccount(){
-      screen.classList.remove("show");
-    }
+    function hideAccount(){ screen.classList.remove("show"); }
 
     async function loadProfile(uid){
       try {
@@ -468,24 +474,35 @@
         console.error("Could not load profile:", err);
         profile = null;
       }
-      fillProfileForm();
     }
 
     onAuthStateChanged(auth, async user => {
       if (user){
         guest = false;
         await loadProfile(user.uid);
+        setHeader(user);
         hideAccount();
         renderProducts();
         renderMyListings();
       } else {
         profile = null;
+        setHeader(null);
+        renderProducts();
         if (guest) hideAccount();
         else showAccount();
       }
     });
 
-    $("authButton").addEventListener("click", showAccount);
+    async function logout(){
+      guest = false;
+      await signOut(auth);
+      showToast("You are logged out.");
+    }
+
+    $("loginBtn").addEventListener("click", showAccount);
+    $("accountBtn").addEventListener("click", showAccount);
+    $("headerLogout").addEventListener("click", logout);
+    $("screenLogout").addEventListener("click", logout);
     $("backToMarket").addEventListener("click", () => { guest = true; hideAccount(); });
     $("guestBtn").addEventListener("click", () => { guest = true; hideAccount(); });
 
@@ -506,6 +523,8 @@
       const email = $("authEmail").value.trim();
       const password = $("authPassword").value;
       const name = $("authName").value.trim();
+      const submitBtn = $("authSubmit");
+      submitBtn.disabled = true;
       try {
         if (creatingAccount){
           const cred = await createUserWithEmailAndPassword(auth, email, password);
@@ -520,12 +539,15 @@
         showToast("Welcome to CampusPlug!");
       } catch (err) {
         showToast(friendlyError(err));
+      } finally {
+        submitBtn.disabled = false;
       }
     });
 
     $("profileForm").addEventListener("submit", async e => {
       e.preventDefault();
-      if (!auth.currentUser) return;
+      const user = auth.currentUser;
+      if (!user) return;
       const data = {
         name: $("profName").value.trim(),
         university: $("profUni").value.trim(),
@@ -533,25 +555,21 @@
         updatedAt: serverTimestamp()
       };
       try {
-        await setDoc(doc(db, "users", auth.currentUser.uid), data, { merge: true });
+        await setDoc(doc(db, "users", user.uid), data, { merge: true });
         profile = data;
+        setHeader(user);
+        $("accountHello").textContent = "Hi, " + firstName(user);
         showToast("Profile saved.");
       } catch (err) {
         showToast(friendlyError(err));
       }
     });
 
-    $("logoutBtn").addEventListener("click", async () => {
-      guest = false;
-      await signOut(auth);
-      showToast("Logged out.");
-    });
-
     // Sell modal
     function openSellModal(){
       if (!auth.currentUser){
         showAccount();
-        showToast("Log in to list an item.");
+        showToast("Log in to sell an item.");
         return;
       }
       $("sellerUniversity").value = profile?.university || UNI_DEFAULT;
