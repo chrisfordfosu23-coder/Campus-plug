@@ -175,7 +175,7 @@
       </section>
 
       <section id="marketplace" style="padding-top:12px">
-        <div class="section-head"><div><h2>Explore the marketplace</h2><p>Sample listings for the CampusPlug preview.</p></div><span class="pill">KINTAMPO PILOT</span></div>
+        <div class="section-head"><div><h2>Explore the marketplace</h2><p>Listings from students and sample items.</p></div><span class="pill">KINTAMPO PILOT</span></div>
         <div class="toolbar">
           <div class="searchbox"><span class="search-symbol">⌕</span><input id="searchInput" type="search" placeholder="Search products, services or sellers..."></div>
           <select id="universityFilter" aria-label="Filter by university">
@@ -240,24 +240,25 @@
       {name:"Power bank",price:110,category:"Electronics",emoji:"🔋",seller:"Tech Corner",university:"College of Health and Well-being, Kintampo",featured:false}
     ];
     let activeCategory = "All";
+    let allProducts = [...sampleProducts];
     const grid = document.getElementById("productGrid");
     const money = n => "GH₵" + Number(n).toLocaleString("en-GH",{maximumFractionDigits:2});
     function renderProducts(){
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const uni = document.getElementById("universityFilter").value;
       const sort = document.getElementById("sortFilter").value;
-      let items = sampleProducts.filter(p => (activeCategory==="All" || p.category===activeCategory) &&
+      let items = allProducts.filter(p => (activeCategory==="All" || p.category===activeCategory) &&
         (uni==="All" || p.university===uni) &&
-        [p.name,p.category,p.seller,p.university].some(v=>v.toLowerCase().includes(q)));
+        [p.name,p.category,p.seller,p.university].some(v=>String(v).toLowerCase().includes(q)));
       if(sort==="low") items.sort((a,b)=>a.price-b.price);
       if(sort==="high") items.sort((a,b)=>b.price-a.price);
       if(sort==="featured") items.sort((a,b)=>Number(b.featured)-Number(a.featured));
-      if(!items.length){grid.innerHTML='<div class="empty">No matching sample listings. Try another search or category.</div>';return;}
+      if(!items.length){grid.innerHTML='<div class="empty">No matching listings. Try another search or category.</div>';return;}
       grid.innerHTML = items.map(p=>`<article class="product">
         <div class="product-art"><span>${p.emoji}</span>${p.featured?'<span class="product-badge">★ Featured</span>':''}</div>
         <div class="product-body"><p class="product-title">${escapeHTML(p.name)}</p><div class="product-price">${money(p.price)}</div>
         <div class="product-meta"><span>${escapeHTML(p.category)}</span><span>Kintampo</span></div>
-        <div class="seller-line"><span class="avatar">${escapeHTML(p.seller.charAt(0))}</span><span>${escapeHTML(p.seller)}</span></div></div>
+        <div class="seller-line"><span class="avatar">${escapeHTML(String(p.seller).charAt(0))}</span><span>${escapeHTML(p.seller)}</span></div></div>
       </article>`).join("");
     }
     function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -279,7 +280,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDQ-yeezLMLuaGdQe9RN1I1INk9N9ZK0YM",
@@ -297,6 +298,20 @@
     const authModal = document.getElementById("authModal");
     const authButton = document.getElementById("authButton");
     let creatingAccount = false;
+
+    async function loadListings() {
+      try {
+        const snap = await getDocs(query(collection(db, "listings"), orderBy("createdAt", "desc")));
+        const live = snap.docs.map(d => {
+          const x = d.data();
+          return { name: x.name, price: x.price, category: x.category, emoji: "🛍️", seller: "Student seller", university: x.university, featured: false };
+        });
+        allProducts = [...live, ...sampleProducts];
+      } catch (err) {
+        console.error("Could not load listings:", err);
+      }
+      renderProducts();
+    }
 
     authButton.addEventListener("click", () => {
       if (auth.currentUser) signOut(auth).then(() => showToast("Logged out."));
@@ -351,10 +366,13 @@
         e.target.reset();
         document.getElementById("sellerUniversity").value = "College of Health and Well-being, Kintampo";
         showToast("Your listing is published!");
+        loadListings();
       } catch (err) {
         showToast(err.message);
       }
     });
+
+    loadListings();
   </script>
 </body>
 </html>
