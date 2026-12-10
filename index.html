@@ -13,7 +13,7 @@
     }
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-    button,input,select{font:inherit}
+    button,input,select,textarea{font:inherit}
     button{cursor:pointer}
     a{color:inherit}
 
@@ -38,7 +38,8 @@
     .sub{margin:0;color:var(--muted);font-size:13px}
     .field{margin:12px 0}
     .field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}
-    .field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;font-size:15px}
+    .field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;font-size:15px}
+    .field select{max-width:none}
     .notice{background:#fff8e8;color:#825b12;border-radius:11px;padding:11px;font-size:12px;line-height:1.5;margin:12px 0}
     .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
 
@@ -79,7 +80,9 @@
     .product-meta{color:var(--muted);font-size:11px;margin-top:6px}
     .seller{display:flex;align-items:center;gap:7px;border-top:1px solid #f0f2f6;margin-top:10px;padding-top:10px;font-size:12px;color:#64748b}
     .avatar{width:24px;height:24px;border-radius:50%;background:#e2eaf5;display:grid;place-items:center;font-weight:850;color:var(--navy);font-size:12px}
+    .card-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
     .wa{display:inline-block;background:#25d366;color:#fff;text-decoration:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px}
+    .rep{border:0;background:#f0f3f8;color:#475569;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;margin-top:10px}
     .del{border:0;background:#fde8e8;color:#b42318;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px}
     .empty{grid-column:1/-1;background:#fff;border:1px dashed #cbd5e1;border-radius:16px;padding:30px;text-align:center;color:var(--muted)}
     .thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
@@ -103,11 +106,15 @@
     .tab{flex:1;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px;font-weight:750}
     .tab.active{background:var(--teal);border-color:var(--teal);color:var(--navy)}
     .link-btn{background:none;border:0;color:var(--teal-dark);font-weight:750;padding:10px;text-decoration:underline;display:block;margin:10px auto 0}
-    .mine{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
+    .mine{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}
     .mine:last-child{border-bottom:0}
     .mine small{color:var(--muted)}
+    .mine-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+    .soldtag{background:#fde8e8;color:#b42318;border-radius:99px;padding:3px 8px;font-size:10px;font-weight:800}
+    .availtag{background:#e6fbf7;color:var(--teal-dark);border-radius:99px;padding:3px 8px;font-size:10px;font-weight:800}
+    .soldbtn{border:0;background:#e6fbf7;color:var(--teal-dark);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800}
 
-    /* Modal (sell form) */
+    /* Modals */
     .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(8,16,32,.6);z-index:20;padding:18px;align-items:center;justify-content:center}
     .modal-backdrop.show{display:flex}
     .modal{width:min(100%,460px);background:#fff;border-radius:18px;padding:22px;max-height:90vh;overflow:auto}
@@ -288,6 +295,31 @@
     </div>
   </div>
 
+  <!-- Report modal -->
+  <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head"><h3>Report this listing</h3><button class="close" id="reportClose" aria-label="Close">×</button></div>
+      <form id="reportForm">
+        <div class="field">
+          <label for="reportReason">Why are you reporting it?</label>
+          <select id="reportReason" required>
+            <option value="">Choose a reason</option>
+            <option>Suspicious or possible scam</option>
+            <option>Item is not as described</option>
+            <option>Offensive or inappropriate</option>
+            <option>Item is already sold or gone</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="reportNote">More details (optional)</label>
+          <textarea id="reportNote" rows="3" maxlength="300"></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%" type="submit" id="reportSubmit">Send report</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Photo viewer: tap a listing photo to see all of its photos -->
   <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Listing photos">
     <div class="viewer-bar"><span id="viewerTitle"></span><button class="hdr" id="viewerClose">Close ✕</button></div>
@@ -304,7 +336,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, getDoc, setDoc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDQ-yeezLMLuaGdQe9RN1I1INk9N9ZK0YM",
@@ -340,6 +372,7 @@
     let pendingPhotos = [];
     let viewerPhotos = [];
     let viewerIndex = 0;
+    let reportingId = null;
 
     const $ = id => document.getElementById(id);
     const grid = $("productGrid");
@@ -360,6 +393,7 @@
       if (code === "auth/email-already-in-use") return "An account already exists with this email. Try logging in.";
       if (code === "auth/weak-password") return "Password must be at least 6 characters.";
       if (code === "auth/invalid-email") return "Please enter a valid email address.";
+      if (code === "permission-denied") return "You don't have permission to do that.";
       return err.message || "Something went wrong. Please try again.";
     }
 
@@ -418,12 +452,13 @@
       }
     });
 
-    // Marketplace
+    // Marketplace (sold items are hidden)
     function renderProducts(){
       const q = $("searchInput").value.trim().toLowerCase();
       const uni = $("universityFilter").value;
       const sort = $("sortFilter").value;
       let items = allProducts.filter(p =>
+        !p.sold &&
         (activeCategory === "All" || p.category === activeCategory) &&
         (uni === "All" || p.university === uni) &&
         [p.name, p.category, p.seller, p.university].some(v => String(v || "").toLowerCase().includes(q))
@@ -448,7 +483,11 @@
         const wa = p.contact
           ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNumber(p.contact)}?text=${encodeURIComponent(`Hi, I saw "${p.name}" on CampusPlug. Is it still available?`)}">💬 Chat on WhatsApp</a>`
           : "";
-        const del = me && p.ownerId === me.uid
+        const isMine = me && p.ownerId === me.uid;
+        const rep = p.id && !isMine
+          ? `<button class="rep" data-report="${escapeHTML(p.id)}">⚑ Report</button>`
+          : "";
+        const del = isMine
           ? `<button class="del" data-del="${escapeHTML(p.id)}">Delete</button>`
           : "";
         return `<article class="product">
@@ -458,7 +497,7 @@
             <div class="product-price">${money(p.price)}</div>
             <div class="product-meta">${escapeHTML(p.category)} · Kintampo</div>
             <div class="seller"><span class="avatar">${escapeHTML(String(p.seller).charAt(0).toUpperCase())}</span><span>${escapeHTML(p.seller)}</span></div>
-            ${wa}${del}
+            <div class="card-actions">${wa}${rep}${del}</div>
           </div>
         </article>`;
       }).join("");
@@ -472,7 +511,8 @@
           return {
             id: d.id, name: x.name, price: x.price, category: x.category, emoji: "🛍️",
             seller: x.sellerName || "Student seller", university: x.university,
-            contact: x.contact, ownerId: x.ownerId, photos: x.photos || [], featured: false
+            contact: x.contact, ownerId: x.ownerId, photos: x.photos || [],
+            sold: x.sold === true, featured: false
           };
         });
         allProducts = [...live, ...sampleProducts];
@@ -532,6 +572,7 @@
       }
     });
 
+    // My listings (includes sold items so sellers can change their status)
     function renderMyListings(){
       const box = $("myListings");
       const user = auth.currentUser;
@@ -539,10 +580,27 @@
       const mine = allProducts.filter(p => p.ownerId === user.uid);
       box.innerHTML = mine.length
         ? mine.map(p => `<div class="mine">
-            <div><b>${escapeHTML(p.name)}</b><br><small>${money(p.price)} · ${escapeHTML(p.category)} · ${p.photos?.length || 0} photo(s)</small></div>
-            <button class="del" data-del="${escapeHTML(p.id)}">Delete</button>
+            <div>
+              <b>${escapeHTML(p.name)}</b><br>
+              <small>${money(p.price)} · ${escapeHTML(p.category)} · ${p.photos?.length || 0} photo(s)</small><br>
+              <span class="${p.sold ? "soldtag" : "availtag"}">${p.sold ? "Sold" : "Available"}</span>
+            </div>
+            <div class="mine-actions">
+              <button class="soldbtn" data-toggle="${escapeHTML(p.id)}" data-sold="${p.sold ? "0" : "1"}">${p.sold ? "Mark available" : "Mark as sold"}</button>
+              <button class="del" data-del="${escapeHTML(p.id)}">Delete</button>
+            </div>
           </div>`).join("")
         : "<p class='sub'>You haven't listed anything yet.</p>";
+    }
+
+    async function setSold(id, sold){
+      try {
+        await updateDoc(doc(db, "listings", id), { sold });
+        showToast(sold ? "Marked as sold. It's hidden from the marketplace." : "Listing is available again.");
+        await loadListings();
+      } catch (err) {
+        showToast(friendlyError(err));
+      }
     }
 
     async function deleteListing(id){
@@ -556,10 +614,66 @@
       }
     }
 
-    // One handler for every Delete button
+    // Report a listing
+    const reportModal = $("reportModal");
+
+    function openReport(id){
+      if (!auth.currentUser){
+        showAccount();
+        showToast("Log in to report a listing.");
+        return;
+      }
+      reportingId = id;
+      $("reportForm").reset();
+      reportModal.classList.add("show");
+    }
+
+    function closeReport(){
+      reportModal.classList.remove("show");
+      reportingId = null;
+    }
+
+    $("reportClose").addEventListener("click", closeReport);
+    reportModal.addEventListener("click", e => { if (e.target === reportModal) closeReport(); });
+
+    $("reportForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const user = auth.currentUser;
+      if (!user || !reportingId) return;
+      const listing = allProducts.find(p => p.id === reportingId);
+      if (listing?.ownerId === user.uid){
+        showToast("You can't report your own listing.");
+        closeReport();
+        return;
+      }
+      const btn = $("reportSubmit");
+      btn.disabled = true;
+      try {
+        await addDoc(collection(db, "reports"), {
+          listingId: reportingId,
+          listingName: listing?.name || "",
+          reason: $("reportReason").value,
+          note: $("reportNote").value.trim(),
+          reporterId: user.uid,
+          createdAt: serverTimestamp()
+        });
+        closeReport();
+        showToast("Thanks. We'll review this listing.");
+      } catch (err) {
+        showToast(friendlyError(err));
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // One click handler for Delete, Mark as sold and Report buttons
     document.addEventListener("click", e => {
-      const btn = e.target.closest("button[data-del]");
-      if (btn) deleteListing(btn.dataset.del);
+      const delBtn = e.target.closest("button[data-del]");
+      if (delBtn){ deleteListing(delBtn.dataset.del); return; }
+      const toggleBtn = e.target.closest("button[data-toggle]");
+      if (toggleBtn){ setSold(toggleBtn.dataset.toggle, toggleBtn.dataset.sold === "1"); return; }
+      const repBtn = e.target.closest("button[data-report]");
+      if (repBtn){ openReport(repBtn.dataset.report); }
     });
 
     // Tap a listing photo to open the viewer
@@ -731,6 +845,7 @@
           contact: $("sellerContact").value.trim(),
           sellerName: profile?.name || "Student seller",
           photos: pendingPhotos,
+          sold: false,
           ownerId: user.uid,
           createdAt: serverTimestamp()
         });
