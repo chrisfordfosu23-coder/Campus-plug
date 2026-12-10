@@ -83,6 +83,8 @@
     .card-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
     .wa{display:inline-block;background:#25d366;color:#fff;text-decoration:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px}
     .rep{border:0;background:#f0f3f8;color:#475569;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;margin-top:10px}
+    .wa-locked{border:0;background:#e2e8f0;color:var(--navy)}
+    .call{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px}
     .del{border:0;background:#fde8e8;color:#b42318;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px}
     .empty{grid-column:1/-1;background:#fff;border:1px dashed #cbd5e1;border-radius:16px;padding:30px;text-align:center;color:var(--muted)}
     .thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
@@ -206,6 +208,7 @@
             <div class="field"><label for="profName">Full name</label><input id="profName" required></div>
             <div class="field"><label for="profUni">University / institution</label><input id="profUni" required></div>
             <div class="field"><label for="profWhatsapp">WhatsApp number</label><input id="profWhatsapp" type="tel" placeholder="e.g. 0241234567" required></div>
+            <div class="field"><label for="profPhone">Phone number for calls (optional)</label><input id="profPhone" type="tel" placeholder="e.g. 0241234567"></div>
             <button class="btn btn-primary" style="width:100%" type="submit">Save profile</button>
           </form>
         </div>
@@ -289,6 +292,7 @@
         <div class="thumbs" id="photoPreview"></div>
         <div class="field"><label for="sellerUniversity">University / institution</label><input id="sellerUniversity" required></div>
         <div class="field"><label for="sellerContact">WhatsApp number</label><input id="sellerContact" type="tel" placeholder="e.g. 0241234567" required></div>
+        <div class="field"><label for="sellerPhone">Phone number for calls (optional)</label><input id="sellerPhone" type="tel" placeholder="e.g. 0241234567"></div>
         <div class="notice">Safety: meet in a public campus place, check the item before you pay, and never share your mobile money PIN or verification codes.</div>
         <button class="btn btn-primary" style="width:100%" type="submit">Publish listing</button>
       </form>
@@ -353,18 +357,10 @@
 
     const UNI_DEFAULT = "College of Health and Well-being, Kintampo";
     const MAX_PHOTO_CHARS = 900000; // keeps each listing well under Firestore's 1 MB limit
-    const sampleProducts = [
-      {name:"Everyday sneakers",price:180,category:"Fashion",emoji:"👟",seller:"Campus Closet",university:UNI_DEFAULT,featured:true,photos:[]},
-      {name:"Wireless headphones",price:95,category:"Electronics",emoji:"🎧",seller:"Tech Corner",university:UNI_DEFAULT,featured:true,photos:[]},
-      {name:"Lecture notes bundle",price:25,category:"Books",emoji:"📚",seller:"Study Hub",university:UNI_DEFAULT,featured:false,photos:[]},
-      {name:"Fresh lunch pack",price:35,category:"Food",emoji:"🍱",seller:"Ama's Kitchen",university:UNI_DEFAULT,featured:true,photos:[]},
-      {name:"Skincare essentials",price:65,category:"Beauty",emoji:"🧴",seller:"Glow Finds",university:UNI_DEFAULT,featured:false,photos:[]},
-      {name:"Poster & flyer design",price:50,category:"Services",emoji:"🎨",seller:"Creative Desk",university:UNI_DEFAULT,featured:false,photos:[]},
-      {name:"Classic backpack",price:120,category:"Fashion",emoji:"🎒",seller:"Campus Closet",university:UNI_DEFAULT,featured:false,photos:[]},
-      {name:"Power bank",price:110,category:"Electronics",emoji:"🔋",seller:"Tech Corner",university:UNI_DEFAULT,featured:false,photos:[]}
-    ];
+    // Sample items removed: the marketplace only shows real listings now
+    const sampleProducts = [];
 
-    let allProducts = [...sampleProducts];
+    let allProducts = [];
     let activeCategory = "All";
     let profile = null;
     let guest = false;
@@ -480,9 +476,15 @@
           : `<span>${p.emoji}</span>`;
         const artAttrs = n ? `data-id="${escapeHTML(p.id)}" style="cursor:pointer"` : "";
         const count = n ? `<span class="count">📷 ${n}${n > 1 ? " · tap to view" : ""}</span>` : "";
-        const wa = p.contact
-          ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNumber(p.contact)}?text=${encodeURIComponent(`Hi, I saw "${p.name}" on CampusPlug. Is it still available?`)}">💬 Chat on WhatsApp</a>`
-          : "";
+        // Guests can browse, but must log in before they can contact a seller
+        const contactBtns = me
+          ? [
+              p.contact ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNumber(p.contact)}?text=${encodeURIComponent(`Hi, I saw "${p.name}" on CampusPlug. Is it still available?`)}">💬 WhatsApp</a>` : "",
+              p.phone ? `<a class="call" href="tel:${escapeHTML(p.phone)}">📞 Call</a>` : ""
+            ].join("")
+          : (p.contact || p.phone)
+            ? `<button class="wa wa-locked" data-login="1">🔒 Log in to contact seller</button>`
+            : "";
         const isMine = me && p.ownerId === me.uid;
         const rep = p.id && !isMine
           ? `<button class="rep" data-report="${escapeHTML(p.id)}">⚑ Report</button>`
@@ -497,7 +499,7 @@
             <div class="product-price">${money(p.price)}</div>
             <div class="product-meta">${escapeHTML(p.category)} · Kintampo</div>
             <div class="seller"><span class="avatar">${escapeHTML(String(p.seller).charAt(0).toUpperCase())}</span><span>${escapeHTML(p.seller)}</span></div>
-            <div class="card-actions">${wa}${rep}${del}</div>
+            <div class="card-actions">${contactBtns}${rep}${del}</div>
           </div>
         </article>`;
       }).join("");
@@ -511,7 +513,7 @@
           return {
             id: d.id, name: x.name, price: x.price, category: x.category, emoji: "🛍️",
             seller: x.sellerName || "Student seller", university: x.university,
-            contact: x.contact, ownerId: x.ownerId, photos: x.photos || [],
+            contact: x.contact, phone: x.phone || "", ownerId: x.ownerId, photos: x.photos || [],
             sold: x.sold === true, featured: false
           };
         });
@@ -673,7 +675,12 @@
       const toggleBtn = e.target.closest("button[data-toggle]");
       if (toggleBtn){ setSold(toggleBtn.dataset.toggle, toggleBtn.dataset.sold === "1"); return; }
       const repBtn = e.target.closest("button[data-report]");
-      if (repBtn){ openReport(repBtn.dataset.report); }
+      if (repBtn){ openReport(repBtn.dataset.report); return; }
+      const loginBtn = e.target.closest("button[data-login]");
+      if (loginBtn){
+        showAccount();
+        showToast("Log in to contact sellers.");
+      }
     });
 
     // Tap a listing photo to open the viewer
@@ -690,6 +697,7 @@
       $("profName").value = profile?.name || "";
       $("profUni").value = profile?.university || UNI_DEFAULT;
       $("profWhatsapp").value = profile?.whatsapp || "";
+      $("profPhone").value = profile?.phone || "";
     }
 
     function showAccount(){
@@ -794,6 +802,7 @@
         name: $("profName").value.trim(),
         university: $("profUni").value.trim(),
         whatsapp: $("profWhatsapp").value.trim(),
+        phone: $("profPhone").value.trim(),
         updatedAt: serverTimestamp()
       };
       try {
@@ -816,6 +825,7 @@
       }
       $("sellerUniversity").value = profile?.university || UNI_DEFAULT;
       $("sellerContact").value = profile?.whatsapp || "";
+      $("sellerPhone").value = profile?.phone || "";
       $("sellModal").classList.add("show");
     }
     function closeSellModal(){ $("sellModal").classList.remove("show"); }
@@ -843,6 +853,7 @@
           category: $("itemCategory").value,
           university: $("sellerUniversity").value.trim(),
           contact: $("sellerContact").value.trim(),
+          phone: $("sellerPhone").value.trim(),
           sellerName: profile?.name || "Student seller",
           photos: pendingPhotos,
           sold: false,
