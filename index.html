@@ -356,7 +356,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, getDoc, setDoc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, getDoc, setDoc, deleteDoc, updateDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDQ-yeezLMLuaGdQe9RN1I1INk9N9ZK0YM",
@@ -529,10 +529,37 @@
           return {
             id: d.id, name: x.name, price: x.price, category: x.category, emoji: "🛍️",
             seller: x.sellerName || "Student seller", university: x.university,
-            contact: x.contact, phone: x.phone || "", ownerId: x.ownerId, photos: x.photos || [],
+            ownerId: x.ownerId, photos: x.photos || [],
             sold: x.sold === true, featured: false
           };
         });
+        const user = auth.currentUser;
+        if (user){
+          // Move numbers saved publicly on older listings into the private contacts section
+          for (const d of snap.docs){
+            const x = d.data();
+            if (x.ownerId === user.uid && (x.contact || x.phone)){
+              try {
+                await setDoc(doc(db, "contacts", d.id), { contact: x.contact || "", phone: x.phone || "", ownerId: user.uid }, { merge: true });
+                await updateDoc(doc(db, "listings", d.id), { contact: deleteField(), phone: deleteField() });
+              } catch (err) {
+                console.error("Could not move contact numbers:", err);
+              }
+            }
+          }
+          // Phone numbers: only logged-in users can read them
+          try {
+            const contactSnap = await getDocs(collection(db, "contacts"));
+            const contactMap = {};
+            contactSnap.docs.forEach(c => { contactMap[c.id] = c.data(); });
+            live.forEach(p => {
+              const c = contactMap[p.id];
+              if (c){ p.contact = c.contact || ""; p.phone = c.phone || ""; }
+            });
+          } catch (err) {
+            console.error("Could not load contact numbers:", err);
+          }
+        }
         allProducts = [...live, ...sampleProducts];
       } catch (err) {
         console.error("Could not load listings:", err);
@@ -626,6 +653,7 @@
       if (!confirm("Delete this listing?")) return;
       try {
         await deleteDoc(doc(db, "listings", id));
+        await deleteDoc(doc(db, "contacts", id)).catch(() => {});
         showToast("Listing deleted.");
         await loadListings();
       } catch (err) {
@@ -666,10 +694,13 @@
         await updateDoc(doc(db, "listings", editingId), {
           name: $("editName").value.trim(),
           price: Number($("editPrice").value),
-          category: $("editCategory").value,
-          contact: $("editWhatsapp").value.trim(),
-          phone: $("editPhone").value.trim()
+          category: $("editCategory").value
         });
+        await setDoc(doc(db, "contacts", editingId), {
+          contact: $("editWhatsapp").value.trim(),
+          phone: $("editPhone").value.trim(),
+          ownerId: auth.currentUser.uid
+        }, { merge: true });
         closeEdit();
         showToast("Listing updated.");
         await loadListings();
@@ -798,12 +829,11 @@
         await loadProfile(user.uid);
         setHeader(user);
         hideAccount();
-        renderProducts();
-        renderMyListings();
+        await loadListings();
       } else {
         profile = null;
         setHeader(null);
-        renderProducts();
+        await loadListings();
         if (guest) hideAccount();
         else showAccount();
       }
@@ -913,18 +943,22 @@
       }
 
       try {
-        await addDoc(collection(db, "listings"), {
+        const ref = await addDoc(collection(db, "listings"), {
           name: $("itemName").value.trim(),
           price: Number($("itemPrice").value),
           category: $("itemCategory").value,
           university: $("sellerUniversity").value.trim(),
-          contact: $("sellerContact").value.trim(),
-          phone: $("sellerPhone").value.trim(),
           sellerName: profile?.name || "Student seller",
           photos: pendingPhotos,
           sold: false,
           ownerId: user.uid,
           createdAt: serverTimestamp()
+        });
+        // Phone numbers go in the private contacts section
+        await setDoc(doc(db, "contacts", ref.id), {
+          contact: $("sellerContact").value.trim(),
+          phone: $("sellerPhone").value.trim(),
+          ownerId: user.uid
         });
         closeSellModal();
         e.target.reset();
