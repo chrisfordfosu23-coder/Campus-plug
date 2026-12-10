@@ -118,7 +118,7 @@
       <a class="brand" href="#"><span class="brand-mark">C</span><span>Campus<em>Plug</em></span></a>
       <nav class="top-links"><a href="#marketplace">Explore</a><a href="#categories">Categories</a><a href="#sell">Become a seller</a></nav>
       <div class="top-actions">
-        <button class="btn btn-outline btn-small" style="color:#fff;border-color:#52617a" onclick="showToast('Account registration will be enabled in the next build.')">Log in</button>
+        <button class="btn btn-outline btn-small" id="authButton" style="color:#fff;border-color:#52617a">Log in</button>
         <button class="btn btn-primary btn-small" onclick="openSellModal()">Start selling</button>
       </div>
     </div>
@@ -201,7 +201,7 @@
   <div class="modal-backdrop" id="sellModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <div class="modal-head"><h3 id="modalTitle">List an item</h3><button class="close" onclick="closeSellModal()" aria-label="Close">×</button></div>
-      <p style="color:#718096;font-size:13px;margin-top:0">This preview form demonstrates the seller journey. Listings are not published or saved yet.</p>
+      <p style="color:#718096;font-size:13px;margin-top:0">Your listing is saved to your account and published on CampusPlug.</p>
       <form id="listingForm">
         <div class="field"><label for="itemName">Product or service name</label><input id="itemName" required placeholder="e.g. Graphic design service"></div>
         <div class="field"><label for="itemPrice">Price (GH₵)</label><input id="itemPrice" type="number" min="0" step="0.01" required placeholder="e.g. 50"></div>
@@ -209,10 +209,23 @@
         <div class="field"><label for="sellerUniversity">University / institution</label><input id="sellerUniversity" value="College of Health and Well-being, Kintampo" required></div>
         <div class="field"><label for="sellerContact">WhatsApp number</label><input id="sellerContact" type="tel" placeholder="e.g. 0241234567" required></div>
         <div class="notice">Safety note: meet in a public campus location, inspect items before paying, and never share your mobile money PIN or verification codes.</div>
-        <button class="btn btn-primary" style="width:100%" type="submit">Preview my listing</button>
+        <button class="btn btn-primary" style="width:100%" type="submit">Publish my listing</button>
       </form>
     </div>
   </div>
+
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head"><h3 id="authTitle">Log in</h3><button class="close" onclick="document.getElementById('authModal').classList.remove('show')">×</button></div>
+      <form id="authForm">
+        <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" required></div>
+        <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" minlength="6" required></div>
+        <button class="btn btn-primary" style="width:100%" type="submit" id="authSubmit">Log in</button>
+      </form>
+      <p style="font-size:13px;text-align:center;margin-top:14px"><a href="#" id="authSwitch">New here? Create an account</a></p>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -258,16 +271,90 @@
     function openSellModal(){document.getElementById("sellModal").classList.add("show");}
     function closeSellModal(){document.getElementById("sellModal").classList.remove("show");}
     document.getElementById("sellModal").addEventListener("click",e=>{if(e.target.id==="sellModal")closeSellModal();});
-    document.getElementById("listingForm").addEventListener("submit",e=>{
-      e.preventDefault();
-      const preview={name:document.getElementById("itemName").value,price:document.getElementById("itemPrice").value,category:document.getElementById("itemCategory").value,university:document.getElementById("sellerUniversity").value,contact:document.getElementById("sellerContact").value};
-      closeSellModal();
-      showToast("Preview ready for "+preview.name+". Saving and publishing will be added with accounts and database.");
-      e.target.reset();document.getElementById("sellerUniversity").value="College of Health and Well-being, Kintampo";
-    });
     let toastTimer;
     function showToast(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3300);}
     renderProducts();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDQ-yeezLMLuaGdQe9RN1I1INk9N9ZK0YM",
+      authDomain: "campus-plug-f4285.firebaseapp.com",
+      projectId: "campus-plug-f4285",
+      storageBucket: "campus-plug-f4285.firebasestorage.app",
+      messagingSenderId: "836664933065",
+      appId: "1:836664933065:web:c924c2d4333e84badb2b18"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const authModal = document.getElementById("authModal");
+    const authButton = document.getElementById("authButton");
+    let creatingAccount = false;
+
+    authButton.addEventListener("click", () => {
+      if (auth.currentUser) signOut(auth).then(() => showToast("Logged out."));
+      else authModal.classList.add("show");
+    });
+
+    onAuthStateChanged(auth, user => {
+      authButton.textContent = user ? "Log out" : "Log in";
+    });
+
+    document.getElementById("authSwitch").addEventListener("click", e => {
+      e.preventDefault();
+      creatingAccount = !creatingAccount;
+      document.getElementById("authTitle").textContent = creatingAccount ? "Create account" : "Log in";
+      document.getElementById("authSubmit").textContent = creatingAccount ? "Sign up" : "Log in";
+      e.target.textContent = creatingAccount ? "Already have an account? Log in" : "New here? Create an account";
+    });
+
+    document.getElementById("authForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      try {
+        if (creatingAccount) await createUserWithEmailAndPassword(auth, email, password);
+        else await signInWithEmailAndPassword(auth, email, password);
+        authModal.classList.remove("show");
+        e.target.reset();
+        showToast("Welcome to CampusPlug!");
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById("listingForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!auth.currentUser) {
+        authModal.classList.add("show");
+        showToast("Log in to list an item.");
+        return;
+      }
+      try {
+        await addDoc(collection(db, "listings"), {
+          name: document.getElementById("itemName").value.trim(),
+          price: Number(document.getElementById("itemPrice").value),
+          category: document.getElementById("itemCategory").value,
+          university: document.getElementById("sellerUniversity").value.trim(),
+          contact: document.getElementById("sellerContact").value.trim(),
+          ownerId: auth.currentUser.uid,
+          createdAt: serverTimestamp()
+        });
+        closeSellModal();
+        e.target.reset();
+        document.getElementById("sellerUniversity").value = "College of Health and Well-being, Kintampo";
+        showToast("Your listing is published!");
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
   </script>
 </body>
 </html>
