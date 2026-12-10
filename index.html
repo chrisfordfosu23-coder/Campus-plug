@@ -87,6 +87,37 @@
     .seller:hover span:last-child{text-decoration:underline}
     .seller-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
     .avatar.big{width:44px;height:44px;font-size:18px}
+    .dash-hero{background:linear-gradient(135deg,#101c36 0%,#0d716f 100%);color:#fff;border-radius:22px;padding:22px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow)}
+    .dash-avatar{width:58px;height:58px;border-radius:18px;background:var(--teal);color:var(--navy);display:grid;place-items:center;font-size:26px;font-weight:900;flex:0 0 auto}
+    .dash-name{color:#fff;margin:0;font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .dash-sub{color:#c5d2e5;margin:2px 0 0;font-size:13px;word-break:break-all}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+    .stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;box-shadow:var(--shadow)}
+    .stat b{display:block;font-size:22px;color:var(--navy)}
+    .stat span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+    .dash-sell{width:100%;padding:14px;font-size:16px;border-radius:16px;margin-bottom:14px}
+    .dash-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+    .dash-card h3{margin:0 0 10px;font-size:17px}
+    .dash-card summary{font-weight:800;font-size:16px;cursor:pointer;list-style:none}
+    .dash-card summary::-webkit-details-marker{display:none}
+    .dash-card summary::after{content:"▾";float:right;color:var(--muted)}
+    .dash-card[open] summary::after{content:"▴"}
+    .dash-card[open] summary{margin-bottom:12px}
+    .item-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #f0f2f6}
+    .item-row:last-child{border-bottom:0}
+    .item-thumb{width:62px;height:62px;border-radius:14px;background:#edf3fa;display:grid;place-items:center;font-size:26px;overflow:hidden;flex:0 0 auto}
+    .item-thumb img{width:100%;height:100%;object-fit:cover}
+    .item-info{flex:1;min-width:0}
+    .item-name{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .item-price{color:var(--teal-dark);font-weight:900;font-size:14px}
+    .item-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    .item-actions button{font-size:12px;padding:6px 10px;border-radius:9px;border:0;font-weight:700;margin-top:0}
+    .about{background:#f7f9fc;border-radius:14px;padding:12px;font-size:14px;line-height:1.5;color:#334155;margin:10px 0}
+    .seller-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+    .seller-stats div{background:#f7f9fc;border-radius:12px;padding:10px 6px;text-align:center}
+    .seller-stats b{display:block;font-size:17px;color:var(--navy)}
+    .seller-stats span{font-size:11px;color:var(--muted)}
+    .empty-mini{color:var(--muted);font-size:14px;padding:8px 0}
     .call{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px}
     .del{border:0;background:#fde8e8;color:#b42318;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px}
     .empty{grid-column:1/-1;background:#fff;border:1px dashed #cbd5e1;border-radius:16px;padding:30px;text-align:center;color:var(--muted)}
@@ -106,7 +137,7 @@
     .screen.show{display:block}
     .screen-top{background:var(--navy);color:#fff;padding:12px 20px}
     .screen-top .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px}
-    .screen-body{max-width:440px;margin:24px auto;padding:0 18px 40px}
+    .screen-body{max-width:520px;margin:20px auto;padding:0 16px 40px}
     .tabs{display:flex;gap:8px;margin-bottom:6px}
     .tab{flex:1;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px;font-weight:750}
     .tab.active{background:var(--teal);border-color:var(--teal);color:var(--navy)}
@@ -200,27 +231,39 @@
       </div>
 
       <div id="accountView" style="display:none">
-        <div class="card">
-          <h2 id="accountHello">Hi</h2>
-          <p class="sub" id="accountEmail"></p>
+        <div class="dash-hero">
+          <div class="dash-avatar" id="dashAvatar">A</div>
+          <div style="min-width:0">
+            <h2 class="dash-name" id="accountHello">Hi</h2>
+            <p class="dash-sub" id="accountEmail"></p>
+          </div>
         </div>
 
-        <div class="card">
-          <h3 style="margin:0 0 10px;font-size:16px">My profile</h3>
+        <div class="stats">
+          <div class="stat"><b id="statListings">0</b><span>Listings</span></div>
+          <div class="stat"><b id="statAvailable">0</b><span>For sale</span></div>
+          <div class="stat"><b id="statSold">0</b><span>Sold</span></div>
+        </div>
+
+        <button class="btn btn-primary dash-sell" id="newListingBtn" type="button">+ Sell an item</button>
+
+        <div class="dash-card">
+          <h3>My listings</h3>
+          <div id="myListings"></div>
+        </div>
+
+        <details class="dash-card" id="profileCard">
+          <summary>My profile &amp; contact details</summary>
           <form id="profileForm">
             <div class="field"><label for="profName">Full name</label><input id="profName" required></div>
             <div class="field"><label for="profUni">University / institution</label><input id="profUni" required></div>
+            <div class="field"><label for="profBio">About me (shown to buyers)</label><textarea id="profBio" rows="3" maxlength="200" placeholder="e.g. Final-year Nursing student. I sell quality second-hand textbooks."></textarea></div>
             <div class="field"><label for="profWhatsapp">WhatsApp number</label><input id="profWhatsapp" type="tel" placeholder="e.g. 0241234567" required></div>
             <div class="field"><label for="profPhone">Phone number for calls (optional)</label><input id="profPhone" type="tel" placeholder="e.g. 0241234567"></div>
+            <p class="sub" style="margin:0 0 12px">Your name, university and About me are visible to buyers. Phone numbers are only shown to logged-in students.</p>
             <button class="btn btn-primary" style="width:100%" type="submit">Save profile</button>
           </form>
-        </div>
-
-        <div class="card">
-          <h3 style="margin:0 0 8px;font-size:16px">My listings</h3>
-          <div id="myListings"></div>
-          <button class="btn btn-primary" style="width:100%;margin-top:12px" id="newListingBtn" type="button">+ Sell an item</button>
-        </div>
+        </details>
       </div>
     </div>
   </div>
@@ -374,6 +417,7 @@
     const sampleProducts = [];
 
     let allProducts = [];
+    let sellerInfo = {}; // public seller details: name, university, bio, member since
     let activeCategory = "All";
     let profile = null;
     let guest = false;
@@ -555,6 +599,14 @@
             console.error("Could not load contact numbers:", err);
           }
         }
+        // Public seller info (name, university, About me, member since)
+        try {
+          const sSnap = await getDocs(collection(db, "sellers"));
+          sellerInfo = {};
+          sSnap.docs.forEach(s => { sellerInfo[s.id] = s.data(); });
+        } catch (err) {
+          console.error("Could not load seller info:", err);
+        }
         allProducts = [...live, ...sampleProducts];
       } catch (err) {
         console.error("Could not load listings:", err);
@@ -618,20 +670,24 @@
       const user = auth.currentUser;
       if (!user){ box.innerHTML = ""; return; }
       const mine = allProducts.filter(p => p.ownerId === user.uid);
+      const soldCount = mine.filter(p => p.sold).length;
+      $("statListings").textContent = mine.length;
+      $("statAvailable").textContent = mine.length - soldCount;
+      $("statSold").textContent = soldCount;
       box.innerHTML = mine.length
-        ? mine.map(p => `<div class="mine">
-            <div>
-              <b>${escapeHTML(p.name)}</b><br>
-              <small>${money(p.price)} · ${escapeHTML(p.category)} · ${p.photos?.length || 0} photo(s)</small><br>
-              <span class="${p.sold ? "soldtag" : "availtag"}">${p.sold ? "Sold" : "Available"}</span>
-            </div>
-            <div class="mine-actions">
-              <button class="soldbtn" data-edit="${escapeHTML(p.id)}">Edit</button>
-              <button class="soldbtn" data-toggle="${escapeHTML(p.id)}" data-sold="${p.sold ? "0" : "1"}">${p.sold ? "Mark available" : "Mark as sold"}</button>
-              <button class="del" data-del="${escapeHTML(p.id)}">Delete</button>
+        ? mine.map(p => `<div class="item-row">
+            <div class="item-thumb">${p.photos?.length ? `<img src="${escapeHTML(p.photos[0])}" alt="">` : "🛍️"}</div>
+            <div class="item-info">
+              <div class="item-name">${escapeHTML(p.name)}</div>
+              <div class="item-price">${money(p.price)} <span class="${p.sold ? "soldtag" : "availtag"}">${p.sold ? "Sold" : "Available"}</span></div>
+              <div class="item-actions">
+                <button class="soldbtn" data-edit="${escapeHTML(p.id)}">Edit</button>
+                <button class="soldbtn" data-toggle="${escapeHTML(p.id)}" data-sold="${p.sold ? "0" : "1"}">${p.sold ? "Mark available" : "Mark as sold"}</button>
+                <button class="del" data-del="${escapeHTML(p.id)}">Delete</button>
+              </div>
             </div>
           </div>`).join("")
-        : "<p class='sub'>You haven't listed anything yet.</p>";
+        : `<div class="empty-mini">No listings yet. Tap "+ Sell an item" to post your first one.</div>`;
     }
 
     async function setSold(id, sold){
@@ -662,10 +718,15 @@
     function openSeller(ownerId){
       const items = allProducts.filter(p => p.ownerId === ownerId);
       if (!items.length) return;
+      const info = sellerInfo[ownerId] || {};
       const available = items.filter(p => !p.sold);
+      const soldCount = items.length - available.length;
       const newest = items.find(p => p.contact || p.phone); // list is newest first
-      const name = items[0].seller || "Student seller";
-      const uni = items[0].university || "";
+      const name = info.name || items[0].seller || "Student seller";
+      const uni = info.university || items[0].university || "";
+      const since = info.memberSince?.toDate
+        ? info.memberSince.toDate().toLocaleDateString("en-GB", { month: "short", year: "numeric" })
+        : "New";
       const me = auth.currentUser;
 
       let contactHTML = "";
@@ -682,9 +743,18 @@
           <span class="avatar big">${escapeHTML(name.charAt(0).toUpperCase())}</span>
           <div><b>${escapeHTML(name)}</b><br><small>${escapeHTML(uni)}</small></div>
         </div>
-        <p class="sub" style="margin:10px 0">${available.length} item(s) for sale</p>
+        <div class="seller-stats">
+          <div><b>${available.length}</b><span>For sale</span></div>
+          <div><b>${soldCount}</b><span>Sold</span></div>
+          <div><b>${escapeHTML(since)}</b><span>Member since</span></div>
+        </div>
+        <div class="about">${info.bio ? escapeHTML(info.bio) : "<span style='color:var(--muted)'>No bio yet.</span>"}</div>
         ${contactHTML ? `<div class="card-actions" style="margin-bottom:12px">${contactHTML}</div>` : ""}
-        ${available.map(p => `<div class="mine"><div><b>${escapeHTML(p.name)}</b><br><small>${money(p.price)} · ${escapeHTML(p.category)}</small></div></div>`).join("") || "<p class='sub'>No items for sale right now.</p>"}`;
+        <p class="sub" style="margin:6px 0 4px;font-weight:700">Items for sale</p>
+        ${available.map(p => `<div class="item-row">
+            <div class="item-thumb">${p.photos?.length ? `<img src="${escapeHTML(p.photos[0])}" alt="">` : "🛍️"}</div>
+            <div class="item-info"><div class="item-name">${escapeHTML(p.name)}</div><div class="item-price">${money(p.price)}</div></div>
+          </div>`).join("") || "<p class='sub'>No items for sale right now.</p>"}`;
       sellerModal.classList.add("show");
     }
 
@@ -829,6 +899,7 @@
       $("profUni").value = profile?.university || UNI_DEFAULT;
       $("profWhatsapp").value = profile?.whatsapp || "";
       $("profPhone").value = profile?.phone || "";
+      $("profBio").value = profile?.bio || "";
     }
 
     function showAccount(){
@@ -839,6 +910,7 @@
       if (user){
         $("accountHello").textContent = "Hi, " + firstName(user);
         $("accountEmail").textContent = user.email;
+        $("dashAvatar").textContent = firstName(user).charAt(0).toUpperCase();
         fillProfileForm();
         renderMyListings();
       }
@@ -931,13 +1003,21 @@
       const data = {
         name: $("profName").value.trim(),
         university: $("profUni").value.trim(),
+        bio: $("profBio").value.trim(),
         whatsapp: $("profWhatsapp").value.trim(),
         phone: $("profPhone").value.trim(),
         updatedAt: serverTimestamp()
       };
       try {
         await setDoc(doc(db, "users", user.uid), data, { merge: true });
-        profile = data;
+        // Public part: the only details buyers can see (no phone numbers)
+        await setDoc(doc(db, "sellers", user.uid), {
+          name: data.name,
+          university: data.university,
+          bio: data.bio,
+          memberSince: profile?.createdAt || serverTimestamp()
+        }, { merge: true });
+        profile = { ...profile, ...data };
         setHeader(user);
         $("accountHello").textContent = "Hi, " + firstName(user);
         showToast("Profile saved.");
