@@ -219,6 +219,31 @@
     .safe{background:#fff8e8;border-radius:12px;padding:12px;margin:14px 0;font-size:13px;line-height:1.6;color:#6b4b10}
     .safe b{display:block;margin-bottom:4px}
 
+    /* Orders */
+    .order-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;color:var(--ink)}
+    .order-row:last-child{border-bottom:0}
+    .order-row small{display:block;color:var(--muted);margin-top:3px;font-size:12px}
+    .order-head{display:flex;gap:14px;align-items:center;margin:8px 0 14px}
+    .order-icon{width:64px;height:64px;border-radius:18px;background:#e6fbf7;display:grid;place-items:center;font-size:28px;flex:none}
+    .order-role{color:var(--teal-dark);font-size:13px;font-weight:700;margin:6px 0 0}
+    .order-status-row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+    .status-pill{display:inline-block;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:800;margin-top:10px}
+    .order-h{font-size:16px;margin:18px 0 4px}
+    .stage{display:flex;gap:12px;padding:12px 0}
+    .stage .dot{width:24px;height:24px;border-radius:50%;border:2px solid #cbd5e1;flex:none;display:grid;place-items:center;font-size:13px;color:#fff;font-weight:900;margin-top:2px}
+    .stage.done .dot{background:var(--teal-dark);border-color:var(--teal-dark)}
+    .stage:not(.done){opacity:.55}
+    .stage b{font-size:15px}
+    .stage p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+    .cur{color:var(--teal-dark);font-size:11px;font-weight:800;margin-left:6px}
+    .kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+    .kv span{color:var(--muted);flex:none}
+    .kv b{text-align:right;overflow-wrap:anywhere}
+    .order-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .order-actions .btn{flex:1;min-width:150px}
+    .wa.big{display:block;text-align:center;font-size:14px;padding:12px;margin-top:14px}
+    #orderScreen{z-index:16}
+
     /* Responsive */
     @media(max-width:1000px){
       .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -316,6 +341,16 @@
             <div class="field"><label for="profPhone">Phone number for calls (optional)</label><input id="profPhone" type="tel" placeholder="e.g. 0241234567"></div>
             <button class="btn btn-primary" style="width:100%" type="submit">Save profile</button>
           </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px;font-size:16px">My orders</h3>
+          <div id="myOrders"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px;font-size:16px">Orders for my items</h3>
+          <div id="sellerOrders"></div>
         </div>
 
         <div class="card">
@@ -430,6 +465,40 @@
     <button id="bnAccount" aria-label="My account">👤<span>Account</span></button>
     <button data-info="help" aria-label="Help">❔<span>Help</span></button>
   </nav>
+
+  <!-- Order details: shown after placing an order, and from My orders -->
+  <div class="screen" id="orderScreen" role="dialog" aria-modal="true" aria-label="Order details">
+    <div class="screen-top">
+      <div class="wrap"><button class="hdr" id="orderBack">← Back to my orders</button></div>
+    </div>
+    <div class="screen-body" style="max-width:520px">
+      <div class="order-head">
+        <div class="order-icon" aria-hidden="true">🛍️</div>
+        <div>
+          <h2>Order Details</h2>
+          <p class="sub" id="orderNo"></p>
+          <p class="order-role" id="orderRole"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="order-status-row"><span class="sub">Current order status</span><span class="sub" id="orderDate"></span></div>
+        <div id="orderStatus"></div>
+        <h3 class="order-h">Order progress</h3>
+        <div id="orderSteps"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="order-h" style="margin-top:0">What should you do now?</h3>
+        <p id="orderNext" style="font-size:14px;line-height:1.6;color:#334155;margin:0"></p>
+        <div class="order-actions" id="orderActions"></div>
+      </div>
+
+      <div class="card" id="orderDetails"></div>
+
+      <div class="safe"><b>Stay safe</b>Pay only when you have the item in hand. Never share your Mobile Money PIN, password or OTP.</div>
+    </div>
+  </div>
 
   <!-- Sell modal -->
   <div class="modal-backdrop" id="sellModal" role="dialog" aria-modal="true" aria-label="List an item">
@@ -568,7 +637,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, getDoc, setDoc, deleteDoc, updateDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, doc, getDoc, setDoc, deleteDoc, updateDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDQ-yeezLMLuaGdQe9RN1I1INk9N9ZK0YM",
@@ -1308,6 +1377,7 @@
         if (accountScreen.classList.contains("show")) showAccount();
       }
       await loadListings();
+      await loadOrders();
     });
 
     async function logout() {
@@ -1600,17 +1670,243 @@
       const collectKey = document.querySelector('input[name="collect"]:checked')?.value;
       const payKey = document.querySelector('input[name="pay"]:checked')?.value;
       const note = $("buyNote").value.trim();
-      const message = [
-        `Hi, I'd like to buy "${p.name}" (${money(p.price)}) from CampusPlug.`,
-        `Collection: ${COLLECT_LABELS[collectKey] || COLLECT_LABELS.campus}`,
-        `Collect at: ${where}`,
-        `Payment: ${PAY_LABELS[payKey] || PAY_LABELS.cash}`,
-        note ? `Note: ${note}` : "",
-        "Is it still available?"
-      ].filter(Boolean).join("\n");
-      window.open(`https://wa.me/${waNumber(p.contact)}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
-      closeModal($("buyModal"));
-      showToast("Opening WhatsApp with your request.");
+      placeOrder(p, { collectKey, payKey, where, note });
+    });
+
+    // ---------- Orders: in-app order record with status tracking ----------
+    // Orders are saved in the "orders" collection. Buyers and sellers each see their own orders.
+    const ORDER_STAGES = [
+      { title: "Order placed", text: "Your order has been submitted and is waiting for the seller to accept it." },
+      { title: "Accepted by seller", text: "The seller has accepted this order." },
+      { title: "Ready for collection", text: "The item is ready. Arrange collection with the other person." },
+      { title: "Order completed", text: "Payment and collection have been confirmed." }
+    ];
+    const STAGE_STATUS = ["placed", "accepted", "ready", "completed"];
+    const STATUS_LABEL = { placed: "Pending", accepted: "Accepted", ready: "Ready for collection", completed: "Completed", cancelled: "Cancelled" };
+    const STATUS_STYLE = {
+      placed: { bg: "#fff6d6", fg: "#7a5a00" },
+      accepted: { bg: "#e0f2fe", fg: "#075985" },
+      ready: { bg: "#e6fbf7", fg: "#087f76" },
+      completed: { bg: "#dcfce7", fg: "#166534" },
+      cancelled: { bg: "#fde8e8", fg: "#b42318" }
+    };
+    let myOrders = [];
+    let sellerOrders = [];
+    let currentOrder = null;
+    let placingOrder = false;
+    const orderScreen = $("orderScreen");
+
+    const orderNo = id => "#" + id.slice(0, 8).toUpperCase();
+    const byNewest = (a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0);
+    function statusPill(status) {
+      const st = STATUS_STYLE[status] || STATUS_STYLE.placed;
+      return `<span class="status-pill" style="background:${st.bg};color:${st.fg}">${escapeHTML(STATUS_LABEL[status] || status)}</span>`;
+    }
+
+    async function placeOrder(p, { collectKey, payKey, where, note }) {
+      const user = auth.currentUser;
+      if (!user) {
+        showAccount();
+        showToast("Log in to buy an item.");
+        return;
+      }
+      if (!profile?.whatsapp) {
+        showAccount();
+        showToast("Add your WhatsApp number in My account first, so the seller can reply.");
+        return;
+      }
+      if (placingOrder) return;
+      placingOrder = true;
+      try {
+        const ref = await addDoc(collection(db, "orders"), {
+          listingId: p.id,
+          listingName: p.name,
+          listingPrice: p.price,
+          sellerId: p.ownerId,
+          sellerName: p.seller,
+          sellerWhatsapp: p.contact || "",
+          buyerId: user.uid,
+          buyerName: profile?.name || user.email?.split("@")[0] || "Student buyer",
+          buyerWhatsapp: profile.whatsapp,
+          collectMode: collectKey || "campus",
+          collectLocation: where,
+          payMode: payKey || "cash",
+          note: note || "",
+          status: "placed",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        closeModal($("buyModal"));
+        showToast("Order placed. Waiting for the seller to accept.");
+        await loadOrders();
+        showAccount();
+        openOrder(ref.id, "buyer");
+      } catch (err) {
+        console.error("Could not place order:", err);
+        showToast(friendlyError(err));
+      } finally {
+        placingOrder = false;
+      }
+    }
+
+    async function loadOrders() {
+      const user = auth.currentUser;
+      if (!user) {
+        myOrders = [];
+        sellerOrders = [];
+        renderOrderLists();
+        return;
+      }
+      const toOrder = d => {
+        const data = d.data();
+        return { id: d.id, ...data, createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : null };
+      };
+      try {
+        const [buyerSnap, sellerSnap] = await Promise.all([
+          getDocs(query(collection(db, "orders"), where("buyerId", "==", user.uid))),
+          getDocs(query(collection(db, "orders"), where("sellerId", "==", user.uid)))
+        ]);
+        myOrders = buyerSnap.docs.map(toOrder).sort(byNewest);
+        sellerOrders = sellerSnap.docs.map(toOrder).sort(byNewest);
+      } catch (err) {
+        console.error("Could not load orders:", err);
+        myOrders = [];
+        sellerOrders = [];
+      }
+      renderOrderLists();
+    }
+
+    function orderRowHTML(o, role) {
+      const other = role === "buyer" ? `Seller: ${o.sellerName || "Student seller"}` : `Buyer: ${o.buyerName || "Student buyer"}`;
+      return `<button class="order-row" data-order="${escapeHTML(o.id)}" data-role="${role}">
+        <span><b>${escapeHTML(o.listingName)}</b><small>${orderNo(o.id)} · ${escapeHTML(other)}</small></span>
+        ${statusPill(o.status)}
+      </button>`;
+    }
+
+    function renderOrderLists() {
+      $("myOrders").innerHTML = myOrders.length
+        ? myOrders.map(o => orderRowHTML(o, "buyer")).join("")
+        : "<p class='sub'>You haven't placed any orders yet.</p>";
+      $("sellerOrders").innerHTML = sellerOrders.length
+        ? sellerOrders.map(o => orderRowHTML(o, "seller")).join("")
+        : "<p class='sub'>No one has ordered your items yet.</p>";
+    }
+
+    function nextStepText(status, role) {
+      const buyer = role === "buyer";
+      const text = {
+        placed: buyer
+          ? "Your order has been sent to the seller. Wait for them to accept it. Do not send payment until they do."
+          : "A buyer has requested this item. Accept the order to confirm it, or decline it.",
+        accepted: buyer
+          ? "The seller accepted your order. Agree the collection details on WhatsApp, then pay as you arranged."
+          : "Get the item ready, then mark it ready for collection.",
+        ready: buyer
+          ? "Your item is ready. Collect it from the agreed place, check it, then pay as you arranged."
+          : "Meet the buyer, let them check the item and collect payment, then mark the order completed.",
+        completed: "This order is complete. Thanks for using CampusPlug.",
+        cancelled: "This order was cancelled."
+      };
+      return text[status] || "";
+    }
+
+    function actionsHTML(status, role) {
+      const buyer = role === "buyer";
+      const btns = [];
+      if (status === "placed") {
+        if (buyer) btns.push(`<button class="btn btn-light" data-status="cancelled">Cancel order</button>`);
+        else btns.push(
+          `<button class="btn btn-primary" data-status="accepted">Accept order</button>`,
+          `<button class="btn btn-light" data-status="cancelled">Decline</button>`
+        );
+      }
+      if (!buyer && status === "accepted") btns.push(`<button class="btn btn-primary" data-status="ready">Mark ready for collection</button>`);
+      if (!buyer && status === "ready") btns.push(`<button class="btn btn-primary" data-status="completed">Mark as completed</button>`);
+      return btns.join("");
+    }
+
+    function detailsHTML(o, role) {
+      const buyer = role === "buyer";
+      const otherName = buyer ? o.sellerName : o.buyerName;
+      const otherWa = buyer ? o.sellerWhatsapp : o.buyerWhatsapp;
+      const waMsg = `Hi, about my order ${orderNo(o.id)} for "${o.listingName}" on CampusPlug.`;
+      return `
+        <h3 class="order-h" style="margin-top:0">Order details</h3>
+        <div class="kv"><span>Item</span><b>${escapeHTML(o.listingName)}</b></div>
+        <div class="kv"><span>Price</span><b>${money(o.listingPrice)}</b></div>
+        <div class="kv"><span>${buyer ? "Seller" : "Buyer"}</span><b>${escapeHTML(otherName || "Student")}</b></div>
+        <div class="kv"><span>Collection</span><b>${escapeHTML(COLLECT_LABELS[o.collectMode] || COLLECT_LABELS.campus)}</b></div>
+        <div class="kv"><span>Collect at</span><b>${escapeHTML(o.collectLocation || "")}</b></div>
+        <div class="kv"><span>Payment</span><b>${escapeHTML(PAY_LABELS[o.payMode] || PAY_LABELS.cash)}</b></div>
+        ${o.note ? `<div class="kv"><span>Note</span><b>${escapeHTML(o.note)}</b></div>` : ""}
+        ${otherWa && o.status !== "cancelled"
+          ? `<a class="wa big" target="_blank" rel="noopener" href="https://wa.me/${waNumber(otherWa)}?text=${encodeURIComponent(waMsg)}">💬 Message ${buyer ? "seller" : "buyer"} on WhatsApp</a>`
+          : ""}`;
+    }
+
+    function openOrder(id, role) {
+      const o = (role === "buyer" ? myOrders : sellerOrders).find(x => x.id === id);
+      if (!o) return;
+      currentOrder = { id, role, data: o };
+      const idx = STAGE_STATUS.indexOf(o.status);
+      const cancelled = o.status === "cancelled";
+      $("orderNo").textContent = `Order ${orderNo(id)}`;
+      $("orderRole").textContent = role === "buyer" ? "You placed this order" : "You received this order";
+      $("orderDate").textContent = o.createdAt
+        ? o.createdAt.toLocaleString("en-GH", { dateStyle: "medium", timeStyle: "short" })
+        : "";
+      $("orderStatus").innerHTML = statusPill(o.status);
+      $("orderSteps").innerHTML = cancelled
+        ? `<p class="sub" style="margin-top:12px">This order was cancelled.</p>`
+        : ORDER_STAGES.map((st, i) => `<div class="stage${i <= idx ? " done" : ""}">
+            <span class="dot">${i <= idx ? "✓" : ""}</span>
+            <div><b>${st.title}</b>${i === idx ? '<span class="cur">Current stage</span>' : ""}<p>${st.text}</p></div>
+          </div>`).join("");
+      $("orderNext").textContent = nextStepText(o.status, role);
+      $("orderActions").innerHTML = actionsHTML(o.status, role);
+      $("orderDetails").innerHTML = detailsHTML(o, role);
+      orderScreen.classList.add("show");
+      orderScreen.scrollTop = 0;
+    }
+
+    function hideOrder() {
+      orderScreen.classList.remove("show");
+      currentOrder = null;
+    }
+
+    async function changeOrderStatus(status) {
+      if (!currentOrder || !auth.currentUser) return;
+      if (status === "cancelled" && !confirm(currentOrder.role === "buyer" ? "Cancel this order?" : "Decline this order?")) return;
+      const { id, role, data } = currentOrder;
+      try {
+        await updateDoc(doc(db, "orders", id), { status, updatedAt: serverTimestamp() });
+        if (status === "completed" && role === "seller" && data.listingId) {
+          // Completed sales are hidden from the marketplace
+          await updateDoc(doc(db, "listings", data.listingId), { sold: true }).catch(() => {});
+        }
+        const messages = {
+          accepted: "Order accepted.",
+          ready: "Marked ready for collection.",
+          completed: "Order completed.",
+          cancelled: "Order cancelled."
+        };
+        showToast(messages[status] || "Order updated.");
+        await loadOrders();
+        if (status === "completed") await loadListings();
+        openOrder(id, role);
+      } catch (err) {
+        console.error("Could not update order:", err);
+        showToast(friendlyError(err));
+      }
+    }
+
+    $("orderBack").addEventListener("click", hideOrder);
+    document.addEventListener("click", e => {
+      const row = e.target.closest("button[data-order]");
+      if (row) { openOrder(row.dataset.order, row.dataset.role); return; }
+      const act = e.target.closest("#orderActions button[data-status]");
+      if (act) changeOrderStatus(act.dataset.status);
     });
 
     // ---------- Init ----------
