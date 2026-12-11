@@ -921,14 +921,6 @@
       const count = n ? `<span class="count">📷 ${n}${n > 1 ? " · view" : ""}</span>` : "";
       const heart = `<button class="heart${isSaved ? " on" : ""}" data-save="${escapeHTML(p.id)}" aria-pressed="${isSaved}" aria-label="${isSaved ? "Remove from saved" : "Save item"}">${isSaved ? "♥" : "♡"}</button>`;
 
-      // Guests can browse, but must log in before they can contact a seller
-      const contactBtns = me
-        ? [
-            p.contact ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNumber(p.contact)}?text=${encodeURIComponent(`Hi, I saw "${p.name}" on CampusPlug. Is it still available?`)}">💬 WhatsApp</a>` : "",
-            p.phone ? `<a class="call" href="tel:${escapeHTML(p.phone)}">📞 Call</a>` : ""
-          ].join("")
-        : `<button class="wa wa-locked" data-login="1">🔒 Log in to contact seller</button>`;
-
       const isMine = me && p.ownerId === me.uid;
       const rep = !isMine ? `<button class="rep" data-report="${escapeHTML(p.id)}">⚑ Report</button>` : "";
       const del = isMine ? `<button class="del" data-del="${escapeHTML(p.id)}">Delete</button>` : "";
@@ -944,7 +936,7 @@
           <div class="product-meta">📍 ${escapeHTML(p.university || "Campus not set")}</div>
           ${p.postedAt ? `<div class="product-meta">Posted ${timeAgo(p.postedAt)}</div>` : ""}
           <div class="seller"${sellerAttr}><span class="avatar">${escapeHTML(String(p.seller || "S").charAt(0).toUpperCase())}</span><span>${escapeHTML(p.seller)}</span></div>
-          <div class="card-actions">${contactBtns}${buyBtn}${rep}${del}</div>
+          <div class="card-actions">${buyBtn}${rep}${del}</div>
         </div>
       </article>`;
     }
