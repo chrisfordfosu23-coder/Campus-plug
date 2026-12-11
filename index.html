@@ -206,6 +206,19 @@
     .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:50;font-size:13px;max-width:90vw;text-align:center}
     .toast.show{opacity:1;transform:translate(-50%,0)}
 
+    /* Request to buy */
+    .buy{border:0;background:var(--teal);color:var(--navy);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:10px}
+    .buy-h{font-size:14px;margin:16px 0 4px;color:var(--navy)}
+    .opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;cursor:pointer;background:#fff}
+    .opt input{margin-top:3px;accent-color:var(--teal);width:18px;height:18px;flex:none}
+    .opt:has(input:checked){border-color:var(--teal);background:#effcf9}
+    .opt b{display:block;font-size:14px;line-height:1.4}
+    .opt .sub{display:block;margin-top:3px;line-height:1.5}
+    .tag{display:inline-block;font-size:10px;font-style:normal;font-weight:800;border-radius:99px;padding:2px 8px;margin-left:4px;background:#e6fbf7;color:var(--teal-dark);vertical-align:middle}
+    .tag.warn{background:#fff1e6;color:#9a3412}
+    .safe{background:#fff8e8;border-radius:12px;padding:12px;margin:14px 0;font-size:13px;line-height:1.6;color:#6b4b10}
+    .safe b{display:block;margin-bottom:4px}
+
     /* Responsive */
     @media(max-width:1000px){
       .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -493,6 +506,40 @@
         <div class="field"><label for="editPhone">Phone number for calls (optional)</label><input id="editPhone" type="tel"></div>
         <p class="sub" style="margin:0 0 12px">To change photos, delete this listing and post it again.</p>
         <button class="btn btn-primary" style="width:100%" type="submit" id="editSubmit">Save changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Request to buy: arrange collection and payment, then send the request on WhatsApp -->
+  <div class="modal-backdrop" id="buyModal" role="dialog" aria-modal="true" aria-labelledby="buyTitle">
+    <div class="modal">
+      <div class="modal-head"><h3 id="buyTitle">Request to buy</h3><button class="close" data-close aria-label="Close">×</button></div>
+      <p class="sub" id="buyItem" style="margin-bottom:6px"></p>
+      <form id="buyForm">
+        <h4 class="buy-h">Collection arrangement</h4>
+        <label class="opt"><input type="radio" name="collect" value="campus" checked><span><b>Campus pickup</b><span class="sub">Collect the item from a place on campus.</span></span></label>
+        <label class="opt"><input type="radio" name="collect" value="meet"><span><b>Agreed meeting point</b><span class="sub">Agree a meeting spot with the seller.</span></span></label>
+        <div class="field">
+          <label for="buyLocation">Where would you like to collect?</label>
+          <textarea id="buyLocation" rows="2" required maxlength="200" placeholder="e.g. Main campus, near the library"></textarea>
+          <small>Give the seller enough detail to find you.</small>
+        </div>
+
+        <h4 class="buy-h">How would you like to pay?</h4>
+        <label class="opt"><input type="radio" name="pay" value="cash" checked><span><b>Cash on collection <i class="tag">Pay when you meet</i></b><span class="sub">Inspect the item, then pay the seller in cash.</span></span></label>
+        <label class="opt"><input type="radio" name="pay" value="momo_collect"><span><b>Mobile Money at collection <i class="tag">Pay when you meet</i></b><span class="sub">Inspect the item first, then send Mobile Money on the spot.</span></span></label>
+        <label class="opt"><input type="radio" name="pay" value="momo_first"><span><b>Mobile Money before collection <i class="tag warn">Pay first</i></b><span class="sub">Pay before you collect. Only choose this with a seller you trust.</span></span></label>
+
+        <div class="field">
+          <label for="buyNote">Note to seller (optional)</label>
+          <textarea id="buyNote" rows="2" maxlength="300" placeholder="e.g. I can come after 4pm"></textarea>
+        </div>
+
+        <div class="safe">
+          <b>Stay safe when collecting</b>
+          Meet in a busy, public place. Check the item and its condition before you hand over money. Never share your Mobile Money PIN, password or OTP.
+        </div>
+        <button class="btn btn-primary" style="width:100%" type="submit">Send request on WhatsApp</button>
       </form>
     </div>
   </div>
@@ -801,6 +848,7 @@
       const rep = !isMine ? `<button class="rep" data-report="${escapeHTML(p.id)}">⚑ Report</button>` : "";
       const del = isMine ? `<button class="del" data-del="${escapeHTML(p.id)}">Delete</button>` : "";
       const sellerAttr = p.ownerId ? ` data-seller="${escapeHTML(p.ownerId)}"` : "";
+      const buyBtn = !isMine ? `<button class="buy" data-buy="${escapeHTML(p.id)}">🛒 Buy</button>` : "";
 
       return `<article class="product">
         <div class="product-art" ${artAttrs}>${art}${cond}${count}${heart}</div>
@@ -811,7 +859,7 @@
           <div class="product-meta">📍 ${escapeHTML(p.university || "Campus not set")}</div>
           ${p.postedAt ? `<div class="product-meta">Posted ${timeAgo(p.postedAt)}</div>` : ""}
           <div class="seller"${sellerAttr}><span class="avatar">${escapeHTML(String(p.seller || "S").charAt(0).toUpperCase())}</span><span>${escapeHTML(p.seller)}</span></div>
-          <div class="card-actions">${contactBtns}${rep}${del}</div>
+          <div class="card-actions">${contactBtns}${buyBtn}${rep}${del}</div>
         </div>
       </article>`;
     }
@@ -1501,6 +1549,68 @@
         if (e.key === "ArrowLeft") $("viewerPrev").click();
         if (e.key === "ArrowRight") $("viewerNext").click();
       }
+    });
+
+    // ---------- Request to buy ----------
+    // Collects collection and payment choices, then opens WhatsApp with the request filled in.
+    // Nothing is saved to the database, so no backend changes are needed.
+    const COLLECT_LABELS = { campus: "Campus pickup", meet: "Agreed meeting point" };
+    const PAY_LABELS = {
+      cash: "Cash on collection",
+      momo_collect: "Mobile Money at collection",
+      momo_first: "Mobile Money before collection"
+    };
+    let buyingId = null;
+
+    function openBuy(id) {
+      if (!auth.currentUser) {
+        showAccount();
+        showToast("Log in to buy an item.");
+        return;
+      }
+      const p = allProducts.find(x => x.id === id);
+      if (!p) return;
+      if (!p.contact) {
+        showToast("This seller hasn't shared a WhatsApp number yet.");
+        return;
+      }
+      buyingId = id;
+      $("buyItem").textContent = `${p.name} · ${money(p.price)}`;
+      $("buyForm").reset();
+      openModal($("buyModal"));
+    }
+
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("button[data-buy]");
+      if (btn) openBuy(btn.dataset.buy);
+    });
+
+    $("buyForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const p = allProducts.find(x => x.id === buyingId);
+      if (!p?.contact) {
+        showToast("Could not find the seller's number. Please try again.");
+        return;
+      }
+      const where = $("buyLocation").value.trim();
+      if (!where) {
+        showToast("Tell the seller where you'd like to collect.");
+        return;
+      }
+      const collectKey = document.querySelector('input[name="collect"]:checked')?.value;
+      const payKey = document.querySelector('input[name="pay"]:checked')?.value;
+      const note = $("buyNote").value.trim();
+      const message = [
+        `Hi, I'd like to buy "${p.name}" (${money(p.price)}) from CampusPlug.`,
+        `Collection: ${COLLECT_LABELS[collectKey] || COLLECT_LABELS.campus}`,
+        `Collect at: ${where}`,
+        `Payment: ${PAY_LABELS[payKey] || PAY_LABELS.cash}`,
+        note ? `Note: ${note}` : "",
+        "Is it still available?"
+      ].filter(Boolean).join("\n");
+      window.open(`https://wa.me/${waNumber(p.contact)}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+      closeModal($("buyModal"));
+      showToast("Opening WhatsApp with your request.");
     });
 
     // ---------- Init ----------
