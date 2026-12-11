@@ -248,6 +248,34 @@
     .nav-ic{display:block;height:24px;margin:0 auto 2px}
     .nav-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
+    .gallery{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+    .gallery-main{position:relative;background:#f3f5f9;border-radius:12px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+    .gallery-main img{width:100%;height:100%;object-fit:contain}
+    .gnav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:22px;line-height:1;color:var(--navy);box-shadow:0 2px 6px rgba(0,0,0,.15);padding:0}
+    .gprev{left:8px}
+    .gnext{right:8px}
+    .gnav:disabled{opacity:.3}
+    .gcount{position:absolute;right:10px;bottom:10px;background:rgba(16,28,54,.8);color:#fff;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:700}
+    .gthumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+    .gthumb{flex:none;width:64px;height:64px;border-radius:10px;border:2px solid transparent;padding:0;overflow:hidden;background:#f3f5f9}
+    .gthumb.on{border-color:var(--teal-dark)}
+    .gthumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .chat-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;color:var(--ink)}
+    .chat-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+    .chat-txt small{color:var(--muted)}
+    .chat-last{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .chat-wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;height:calc(100vh - 62px)}
+    .chat-head{padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
+    .chat-msgs{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+    .bubble{max-width:78%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+    .bubble small{display:block;font-size:10px;opacity:.7;margin-top:3px}
+    .bubble.mine{align-self:flex-end;background:var(--teal-dark);color:#fff;border-bottom-right-radius:4px}
+    .bubble.theirs{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+    .chat-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 18px;background:#fff;border-top:1px solid var(--line)}
+    .chat-chips .chip{white-space:nowrap}
+    .chat-form{display:flex;gap:8px;padding:10px 18px;background:#fff;border-top:1px solid var(--line)}
+    .chat-form input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:15px}
+
     /* Responsive */
     @media(max-width:1000px){
       .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -378,6 +406,79 @@
     </div>
   </div>
 
+  <!-- Listing page: photos, details, message seller -->
+  <div class="screen" id="detailScreen" role="dialog" aria-modal="true" aria-label="Listing">
+    <div class="screen-top">
+      <div class="wrap">
+        <button class="hdr" id="detailBack">← Back</button>
+        <button class="hdr" id="detailSave">♡ Save</button>
+      </div>
+    </div>
+    <div class="screen-body" style="max-width:720px">
+      <div class="gallery">
+        <div class="gallery-main">
+          <img id="gMain" alt="Listing photo">
+          <button class="gnav gprev" id="gPrev" type="button" aria-label="Previous photo">‹</button>
+          <button class="gnav gnext" id="gNext" type="button" aria-label="Next photo">›</button>
+          <span class="gcount" id="gCount"></span>
+        </div>
+        <div class="gthumbs" id="gThumbs"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <p class="product-meta" id="dCat" style="margin:0"></p>
+        <h2 id="dName" style="font-size:24px;margin-top:4px"></h2>
+        <div class="product-price" id="dPrice" style="font-size:24px;margin-top:6px"></div>
+        <p class="sub" id="dMeta" style="margin-top:8px"></p>
+        <div class="card-actions" style="margin-top:14px" id="dActions"></div>
+      </div>
+      <div class="card" id="dSeller"></div>
+      <div class="safe"><b>Stay safe</b>Meet in a busy, public place. Check the item before you pay. Never share your Mobile Money PIN or verification codes.</div>
+    </div>
+  </div>
+
+  <!-- Seller shop: all of one seller's items -->
+  <div class="screen" id="sellerScreen" role="dialog" aria-modal="true" aria-label="Seller items">
+    <div class="screen-top">
+      <div class="wrap"><button class="hdr" id="sellerBack">← Back</button></div>
+    </div>
+    <div class="screen-body" style="max-width:1180px">
+      <h2 id="sellerName" style="margin:6px 0 2px"></h2>
+      <p class="sub" id="sellerMeta"></p>
+      <div class="product-grid" id="sellerGrid" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- Chats: your conversations with buyers and sellers -->
+  <div class="screen" id="chatsScreen" role="dialog" aria-modal="true" aria-label="Chats">
+    <div class="screen-top">
+      <div class="wrap"><button class="hdr" id="chatsBack">← Marketplace</button></div>
+    </div>
+    <div class="screen-body" style="max-width:640px">
+      <h2 style="margin:6px 0 12px">Chats</h2>
+      <div id="chatList"></div>
+    </div>
+  </div>
+
+  <!-- One conversation about one listing -->
+  <div class="screen" id="chatScreen" role="dialog" aria-modal="true" aria-label="Chat">
+    <div class="screen-top">
+      <div class="wrap"><button class="hdr" id="chatBack">← Back</button></div>
+    </div>
+    <div class="chat-wrap">
+      <div class="chat-head"><b id="chatTitle"></b><small class="sub" id="chatSub"></small></div>
+      <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="chat-chips" id="chatChips">
+        <button type="button" class="chip" data-q="Is it still available?">Is it still available?</button>
+        <button type="button" class="chip" data-q="Can you lower the price?">Lower the price?</button>
+        <button type="button" class="chip" data-q="Where can we meet on campus?">Where can we meet?</button>
+      </div>
+      <form class="chat-form" id="chatForm">
+        <input id="chatInput" maxlength="500" placeholder="Write a message" autocomplete="off" required>
+        <button class="btn btn-primary" type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+
   <main id="top">
     <section class="hero">
       <div class="wrap">
@@ -439,7 +540,7 @@
           <div class="steps">
             <div class="step"><div class="num">1</div><h3>Find it</h3><p>Search or filter by item, campus and condition, then compare listings from students.</p></div>
             <div class="step"><div class="num">2</div><h3>Agree on it</h3><p>Message the seller on WhatsApp, agree on the price and pick a safe meetup spot.</p></div>
-            <div class="step"><div class="num">3</div><h3>Sell yours</h3><p>Create an account, add up to three photos, set a price and list in minutes.</p></div>
+            <div class="step"><div class="num">3</div><h3>Sell yours</h3><p>Create an account, add up to six photos, set a price and list in minutes.</p></div>
           </div>
         </div>
       </section>
@@ -477,8 +578,8 @@
     <button data-scroll="top" aria-label="Home"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span><span>Home</span></button>
     <button id="bnSaved" aria-label="Saved items"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.1C1 8.6 3.2 5 6.7 5c2 0 3.6 1.1 4.3 2.6C11.7 6.1 13.3 5 15.3 5c3.5 0 5.7 3.6 4.2 6.9C19.5 16.4 12 21 12 21z"/></svg></span><span>Saved</span></button>
     <button data-sell aria-label="Sell an item"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>Sell</span></button>
+    <button id="bnChats" aria-label="Chats"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><span>Chats</span></button>
     <button id="bnAccount" aria-label="My account"><span class="nav-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span><span>Account</span></button>
-    <button data-info="help" aria-label="Help"><span class="nav-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg></span><span>Help</span></button>
   </nav>
 
   <!-- Order details: shown after placing an order, and from My orders -->
@@ -529,7 +630,7 @@
           <select id="sellerCampus" class="campus-select" required></select>
           <input id="sellerCampusOther" placeholder="Type your institution" hidden>
         </div>
-        <div class="field"><label for="itemPhotos">Photos (up to 3, optional)</label><input id="itemPhotos" type="file" accept="image/*" multiple></div>
+        <div class="field"><label for="itemPhotos">Photos (up to 6, optional)</label><input id="itemPhotos" type="file" accept="image/*" multiple></div>
         <div class="thumbs" id="photoPreview"></div>
         <div class="field"><label for="sellerContact">WhatsApp number</label><input id="sellerContact" type="tel" placeholder="e.g. 0241234567" required></div>
         <div class="field"><label for="sellerPhone">Phone number for calls (optional)</label><input id="sellerPhone" type="tel" placeholder="e.g. 0241234567"></div>
@@ -652,7 +753,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, doc, getDoc, setDoc, deleteDoc, updateDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, onSnapshot, query, where, orderBy, serverTimestamp, doc, getDoc, setDoc, deleteDoc, updateDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDQ-yeezLMLuaGdQe9RN1I1INk9N9ZK0YM",
@@ -714,7 +815,7 @@
     };
     const CONDITIONS = ["Brand New", "Like New", "Used - Good", "Used - Fair"];
     const MAX_PHOTO_CHARS = 900000; // keeps each listing well under Firestore's 1 MB limit
-    const MAX_PHOTOS = 3;
+    const MAX_PHOTOS = 6;
     const SAVED_KEY = "campusplug_saved";
     const PHONE_MSG = "Enter a valid Ghana number, like 0241234567.";
 
@@ -866,13 +967,13 @@
           const img = new Image();
           img.onerror = reject;
           img.onload = () => {
-            const max = 800;
+            const max = 640;
             const scale = Math.min(1, max / Math.max(img.width, img.height));
             const canvas = document.createElement("canvas");
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.7));
+            resolve(canvas.toDataURL("image/jpeg", 0.65));
           };
           img.src = reader.result;
         };
@@ -927,7 +1028,7 @@
       const sellerAttr = p.ownerId ? ` data-seller="${escapeHTML(p.ownerId)}"` : "";
       const buyBtn = !isMine ? `<button class="buy" data-buy="${escapeHTML(p.id)}">🛒 Buy</button>` : "";
 
-      return `<article class="product">
+      return `<article class="product" data-open="${escapeHTML(p.id)}">
         <div class="product-art" ${artAttrs}>${art}${cond}${count}${heart}</div>
         <div class="product-body">
           <p class="product-title">${escapeHTML(p.name)}</p>
@@ -1161,31 +1262,16 @@
 
     function openSeller(ownerId) {
       const items = allProducts.filter(p => p.ownerId === ownerId);
-      if (!items.length) return;
       const available = items.filter(p => !p.sold);
-      const newest = items.find(p => p.contact || p.phone); // list is newest first
-      const name = items[0].seller || "Student seller";
-      const uni = items[0].university || "";
-      const me = auth.currentUser;
-
-      let contactHTML = "";
-      if (!me) {
-        contactHTML = `<button class="wa wa-locked" data-login="1">🔒 Log in to contact seller</button>`;
-      } else if (newest) {
-        contactHTML =
-          (newest.contact ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNumber(newest.contact)}">💬 WhatsApp</a>` : "") +
-          (newest.phone ? `<a class="call" href="tel:${escapeHTML(newest.phone)}">📞 Call</a>` : "");
-      }
-
-      $("sellerBody").innerHTML = `
-        <div class="seller-head" style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
-          <span class="avatar big">${escapeHTML(name.charAt(0).toUpperCase())}</span>
-          <div><b>${escapeHTML(name)}</b><br><small>${escapeHTML(uni)}</small></div>
-        </div>
-        <p class="sub" style="margin:10px 0">${available.length} item(s) for sale</p>
-        ${contactHTML ? `<div class="card-actions" style="margin-bottom:12px">${contactHTML}</div>` : ""}
-        ${available.map(p => `<div class="mine"><div><b>${escapeHTML(p.name)}</b><br><small>${money(p.price)} · ${escapeHTML(p.category)}</small></div></div>`).join("") || "<p class='sub'>No items for sale right now.</p>"}`;
-      openModal(sellerModal);
+      const name = items[0]?.seller || "Student seller";
+      const uni = items[0]?.university || "";
+      $("sellerName").textContent = name;
+      $("sellerMeta").textContent = `${uni}${uni ? " · " : ""}${available.length} item${available.length === 1 ? "" : "s"} for sale`;
+      $("sellerGrid").innerHTML = available.length
+        ? available.map(cardHTML).join("")
+        : `<div class="empty">This seller has no items for sale right now.</div>`;
+      sellerScreen.classList.add("show");
+      sellerScreen.scrollTop = 0;
     }
 
     // ---------- Edit listing (owner only) ----------
@@ -1371,6 +1457,228 @@
     }
 
     $("savedBack").addEventListener("click", () => savedScreen.classList.remove("show"));
+
+    // ---------- Listing page ----------
+    const detailScreen = $("detailScreen");
+    const sellerScreen = $("sellerScreen");
+    const chatsScreen = $("chatsScreen");
+    const chatScreen = $("chatScreen");
+    const chatCache = new Map();
+    let detailId = null;
+    let gIndex = 0;
+    let gTouchX = null;
+
+    function galleryPhotos(p) {
+      return p.photos.length ? p.photos : [catPhoto(p.category)];
+    }
+
+    function showGallery() {
+      const p = allProducts.find(x => x.id === detailId);
+      if (!p) return;
+      const photos = galleryPhotos(p);
+      if (gIndex >= photos.length) gIndex = 0;
+      $("gMain").src = photos[gIndex];
+      $("gCount").textContent = `${gIndex + 1} / ${photos.length}`;
+      $("gPrev").disabled = photos.length < 2;
+      $("gNext").disabled = photos.length < 2;
+      $("gThumbs").innerHTML = photos.length > 1
+        ? photos.map((src, i) => `<button class="gthumb${i === gIndex ? " on" : ""}" data-gi="${i}" type="button" aria-label="Photo ${i + 1}"><img src="${src}" alt=""></button>`).join("")
+        : "";
+    }
+
+    function stepGallery(d) {
+      const p = allProducts.find(x => x.id === detailId);
+      if (!p) return;
+      const n = galleryPhotos(p).length;
+      gIndex = (gIndex + d + n) % n;
+      showGallery();
+    }
+
+    function openDetail(id) {
+      const p = allProducts.find(x => x.id === id);
+      if (!p) return;
+      const me = auth.currentUser;
+      const isMine = !!me && p.ownerId === me.uid;
+      detailId = id;
+      gIndex = 0;
+      $("dCat").textContent = `${p.category}${p.condition ? " · " + p.condition : ""}`;
+      $("dName").textContent = p.name;
+      $("dPrice").textContent = money(p.price);
+      $("dMeta").textContent = `Campus: ${p.university || "Not set"} · ${p.photos.length} photo${p.photos.length === 1 ? "" : "s"}`;
+      $("dSeller").innerHTML = `<div class="seller" data-seller="${escapeHTML(p.ownerId || "")}" style="border:0;padding:0;margin:0;cursor:pointer"><span class="avatar big">${escapeHTML(String(p.seller || "S").charAt(0).toUpperCase())}</span><span><b>${escapeHTML(p.seller)}</b><br><small class="sub">View all items from this seller</small></span></div>`;
+      $("dActions").innerHTML = isMine
+        ? `<button class="btn btn-light" data-edit="${escapeHTML(p.id)}">Edit</button><button class="btn btn-light" data-del="${escapeHTML(p.id)}">Delete</button>`
+        : `<button class="btn btn-primary" data-msg="${escapeHTML(p.id)}">Message seller</button><button class="btn btn-light" data-buy="${escapeHTML(p.id)}">Buy</button><button class="btn btn-light" data-report="${escapeHTML(p.id)}">Report</button>`;
+      $("detailSave").textContent = saved.has(p.id) ? "♥ Saved" : "♡ Save";
+      showGallery();
+      detailScreen.classList.add("show");
+      detailScreen.scrollTop = 0;
+    }
+
+    $("detailBack").addEventListener("click", () => detailScreen.classList.remove("show"));
+    $("detailSave").addEventListener("click", () => {
+      if (!detailId) return;
+      toggleSaved(detailId);
+      $("detailSave").textContent = saved.has(detailId) ? "♥ Saved" : "♡ Save";
+    });
+    $("gPrev").addEventListener("click", () => stepGallery(-1));
+    $("gNext").addEventListener("click", () => stepGallery(1));
+    $("gThumbs").addEventListener("click", e => {
+      const b = e.target.closest("button[data-gi]");
+      if (!b) return;
+      gIndex = Number(b.dataset.gi);
+      showGallery();
+    });
+    $("gMain").addEventListener("touchstart", e => { gTouchX = e.touches[0].clientX; }, { passive: true });
+    $("gMain").addEventListener("touchend", e => {
+      if (gTouchX === null) return;
+      const dx = e.changedTouches[0].clientX - gTouchX;
+      gTouchX = null;
+      if (Math.abs(dx) > 40) stepGallery(dx < 0 ? 1 : -1);
+    });
+    $("dActions").addEventListener("click", e => {
+      const b = e.target.closest("button[data-msg]");
+      if (b) startChat(b.dataset.msg);
+    });
+    $("sellerBack").addEventListener("click", () => sellerScreen.classList.remove("show"));
+
+    // ---------- Messages with sellers ----------
+    // Each conversation is a doc in "chats" (id = listingId_buyerId) with messages in a subcollection.
+    async function startChat(listingId) {
+      const user = auth.currentUser;
+      const p = allProducts.find(x => x.id === listingId);
+      if (!user) {
+        showAccount();
+        showToast("Log in to message the seller.");
+        return;
+      }
+      if (!p || !p.ownerId) return;
+      if (p.ownerId === user.uid) {
+        showToast("This is your own listing.");
+        return;
+      }
+      const chatId = `${p.id}_${user.uid}`;
+      try {
+        await setDoc(doc(db, "chats", chatId), {
+          listingId: p.id,
+          listingName: p.name,
+          buyerId: user.uid,
+          buyerName: profile?.name || user.email?.split("@")[0] || "Student buyer",
+          sellerId: p.ownerId,
+          sellerName: p.seller,
+          participants: [user.uid, p.ownerId],
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (err) {
+        console.error("Could not open chat:", err);
+        showToast(friendlyError(err));
+        return;
+      }
+      openChat({ id: chatId, listingName: p.name, buyerId: user.uid, sellerId: p.ownerId, otherName: p.seller });
+    }
+
+    function openChat(c) {
+      const me = auth.currentUser;
+      if (!me) return;
+      if (unsubChat) unsubChat();
+      activeChat = c;
+      $("chatTitle").textContent = c.listingName;
+      $("chatSub").textContent = "Chat with " + (c.otherName || "the other person");
+      unsubChat = onSnapshot(collection(db, "chats", c.id, "messages"), snap => {
+        const msgs = snap.docs.map(d => {
+          const x = d.data();
+          return { text: x.text || "", senderId: x.senderId, at: x.createdAt?.toDate ? x.createdAt.toDate() : new Date() };
+        }).sort((a, b) => a.at - b.at);
+        $("chatMsgs").innerHTML = msgs.length
+          ? msgs.map(m => `<div class="bubble ${m.senderId === me.uid ? "mine" : "theirs"}">${escapeHTML(m.text)}<small>${timeAgo(m.at)}</small></div>`).join("")
+          : `<p class="sub" style="text-align:center;margin:30px 0">No messages yet. Ask a question to start.</p>`;
+        $("chatMsgs").scrollTop = $("chatMsgs").scrollHeight;
+      }, err => {
+        console.error("Chat error:", err);
+        showToast(friendlyError(err));
+      });
+      chatScreen.classList.add("show");
+    }
+
+    function closeChat() {
+      if (unsubChat) unsubChat();
+      unsubChat = null;
+      activeChat = null;
+      chatScreen.classList.remove("show");
+    }
+
+    async function sendChat(text) {
+      const user = auth.currentUser;
+      const clean = String(text || "").trim().slice(0, 500);
+      if (!user || !activeChat || !clean) return;
+      try {
+        await addDoc(collection(db, "chats", activeChat.id, "messages"), {
+          senderId: user.uid,
+          text: clean,
+          createdAt: serverTimestamp()
+        });
+        await updateDoc(doc(db, "chats", activeChat.id), { lastText: clean, updatedAt: serverTimestamp() });
+      } catch (err) {
+        console.error("Could not send message:", err);
+        showToast(friendlyError(err));
+      }
+    }
+
+    $("chatBack").addEventListener("click", closeChat);
+    $("chatForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const input = $("chatInput");
+      const text = input.value;
+      input.value = "";
+      sendChat(text);
+    });
+    $("chatChips").addEventListener("click", e => {
+      const b = e.target.closest("button[data-q]");
+      if (b) sendChat(b.dataset.q);
+    });
+
+    async function openChats() {
+      const user = auth.currentUser;
+      if (!user) {
+        showAccount();
+        showToast("Log in to see your chats.");
+        return;
+      }
+      chatsScreen.classList.add("show");
+      $("chatList").innerHTML = `<p class="sub">Loading chats…</p>`;
+      try {
+        const snap = await getDocs(query(collection(db, "chats"), where("participants", "array-contains", user.uid)));
+        const rows = snap.docs.map(d => {
+          const x = d.data();
+          const sellerSide = user.uid === x.sellerId;
+          return {
+            id: d.id,
+            listingName: x.listingName || "Listing",
+            otherName: sellerSide ? (x.buyerName || "Buyer") : (x.sellerName || "Seller"),
+            buyerId: x.buyerId,
+            sellerId: x.sellerId,
+            lastText: x.lastText || "No messages yet",
+            sortAt: x.updatedAt?.toDate ? x.updatedAt.toDate() : new Date(0)
+          };
+        }).sort((a, b) => b.sortAt - a.sortAt);
+        rows.forEach(r => chatCache.set(r.id, r));
+        $("chatList").innerHTML = rows.length
+          ? rows.map(r => `<button class="chat-row" data-chat="${escapeHTML(r.id)}"><span class="avatar big">${escapeHTML(String(r.otherName).charAt(0).toUpperCase())}</span><span class="chat-txt"><b>${escapeHTML(r.otherName)}</b><small>${escapeHTML(r.listingName)}</small><small class="chat-last">${escapeHTML(r.lastText)}</small></span></button>`).join("")
+          : `<p class="sub">No chats yet. Tap Message seller on any listing to start one.</p>`;
+      } catch (err) {
+        console.error("Could not load chats:", err);
+        $("chatList").innerHTML = `<p class="sub">${escapeHTML(friendlyError(err))}</p>`;
+      }
+    }
+
+    $("bnChats").addEventListener("click", openChats);
+    $("chatsBack").addEventListener("click", () => chatsScreen.classList.remove("show"));
+    $("chatList").addEventListener("click", e => {
+      const row = e.target.closest("button[data-chat]");
+      if (!row) return;
+      const c = chatCache.get(row.dataset.chat);
+      if (c) openChat(c);
+    });
 
     // ---------- Account page ----------
     const accountScreen = $("accountScreen");
@@ -1624,9 +1932,9 @@
         showToast("Log in to contact sellers.");
         return;
       }
-      // Tap a listing photo to open the viewer (buttons are handled above)
-      const art = t.closest(".product-art[data-id]");
-      if (art && !t.closest("button, a")) openViewer(art.dataset.id);
+      // Tap a listing card to open its page (buttons are handled above)
+      const card = t.closest("[data-open]");
+      if (card && !t.closest("button, a")) openDetail(card.dataset.open);
     });
 
     // Header and account buttons
