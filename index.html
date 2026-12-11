@@ -1552,26 +1552,40 @@
         showToast("Log in to message the seller.");
         return;
       }
-      if (!p || !p.ownerId) return;
+      if (!p) {
+        showToast("Could not find this listing. Go back and open it again.");
+        return;
+      }
+      if (!p.ownerId) {
+        console.warn("Listing has no ownerId:", p.id);
+        showToast("This listing has no seller account attached. Ask the seller to post it again.");
+        return;
+      }
       if (p.ownerId === user.uid) {
         showToast("This is your own listing.");
         return;
       }
       const chatId = `${p.id}_${user.uid}`;
+      showToast("Opening chat…");
       try {
-        await setDoc(doc(db, "chats", chatId), {
-          listingId: p.id,
-          listingName: p.name,
-          buyerId: user.uid,
-          buyerName: profile?.name || user.email?.split("@")[0] || "Student buyer",
-          sellerId: p.ownerId,
-          sellerName: p.seller,
-          participants: [user.uid, p.ownerId],
-          updatedAt: serverTimestamp()
-        }, { merge: true });
+        await Promise.race([
+          setDoc(doc(db, "chats", chatId), {
+            listingId: p.id,
+            listingName: p.name,
+            buyerId: user.uid,
+            buyerName: profile?.name || user.email?.split("@")[0] || "Student buyer",
+            sellerId: p.ownerId,
+            sellerName: p.seller,
+            participants: [user.uid, p.ownerId],
+            updatedAt: serverTimestamp()
+          }, { merge: true }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 10000))
+        ]);
       } catch (err) {
         console.error("Could not open chat:", err);
-        showToast(friendlyError(err));
+        showToast(err.message === "timeout"
+          ? "Chat is taking too long. Check your connection and try again."
+          : friendlyError(err));
         return;
       }
       openChat({ id: chatId, listingName: p.name, buyerId: user.uid, sellerId: p.ownerId, otherName: p.seller });
