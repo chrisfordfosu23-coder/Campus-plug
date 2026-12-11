@@ -1467,6 +1467,8 @@
     let detailId = null;
     let gIndex = 0;
     let gTouchX = null;
+    let activeChat = null;
+    let unsubChat = null;
 
     function galleryPhotos(p) {
       return p.photos.length ? p.photos : [catPhoto(p.category)];
