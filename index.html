@@ -264,6 +264,9 @@
     .chat-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
     .chat-txt small{color:var(--muted)}
     .chat-last{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .chat-item{display:flex;gap:8px;align-items:center}
+    .chat-item .chat-row{flex:1;min-width:0}
+    .chat-del{flex:none;background:#fff;color:#be123c;border:1px solid #f3c6d0;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;margin-bottom:10px}
     .chat-wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;height:calc(100vh - 62px)}
     .chat-head{padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
     .chat-msgs{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
@@ -466,7 +469,7 @@
   <!-- One conversation about one listing -->
   <div class="screen" id="chatScreen" role="dialog" aria-modal="true" aria-label="Chat">
     <div class="screen-top">
-      <div class="wrap"><button class="hdr" id="chatBack">← Back</button></div>
+      <div class="wrap" style="display:flex;justify-content:space-between;align-items:center"><button class="hdr" id="chatBack">← Back</button><button class="hdr" id="chatDelete" type="button">Delete chat</button></div>
     </div>
     <div class="chat-wrap">
       <div class="chat-head"><b id="chatTitle"></b><small class="sub" id="chatSub"></small></div>
@@ -1595,7 +1598,14 @@
           : friendlyError(err));
         return;
       }
-      openChat({ id: chatId, listingName: p.name, buyerId: user.uid, sellerId: p.ownerId, otherName: p.seller });
+      let deletedMs = 0;
+      try {
+        const cur = await getDoc(doc(db, "chats", chatId));
+        deletedMs = deletedMsFor(cur.data() || {}, user.uid);
+      } catch (err) {
+        console.warn("Could not read chat delete time:", err);
+      }
+      openChat({ id: chatId, listingName: p.name, buyerId: user.uid, sellerId: p.ownerId, otherName: p.seller, deletedMs });
     }
 
     function openChat(c) {
@@ -1609,7 +1619,7 @@
         const msgs = snap.docs.map(d => {
           const x = d.data();
           return { text: x.text || "", senderId: x.senderId, at: x.createdAt?.toDate ? x.createdAt.toDate() : new Date() };
-        }).sort((a, b) => a.at - b.at);
+        }).filter(m => m.at.getTime() > (c.deletedMs || 0)).sort((a, b) => a.at - b.at);
         $("chatMsgs").innerHTML = msgs.length
           ? msgs.map(m => `<div class="bubble ${m.senderId === me.uid ? "mine" : "theirs"}">${escapeHTML(m.text)}<small>${timeAgo(m.at)}</small></div>`).join("")
           : `<p class="sub" style="text-align:center;margin:30px 0">No messages yet. Ask a question to start.</p>`;
@@ -1680,12 +1690,14 @@
             buyerId: x.buyerId,
             sellerId: x.sellerId,
             lastText: x.lastText || "No messages yet",
+            deletedMs: deletedMsFor(x, user.uid),
+            hidden: chatHiddenFor(x, user.uid),
             sortAt: x.updatedAt?.toDate ? x.updatedAt.toDate() : new Date(0)
           };
-        }).sort((a, b) => b.sortAt - a.sortAt);
+        }).filter(r => !r.hidden).sort((a, b) => b.sortAt - a.sortAt);
         rows.forEach(r => chatCache.set(r.id, r));
         $("chatList").innerHTML = rows.length
-          ? rows.map(r => `<button class="chat-row" data-chat="${escapeHTML(r.id)}"><span class="avatar big">${escapeHTML(String(r.otherName).charAt(0).toUpperCase())}</span><span class="chat-txt"><b>${escapeHTML(r.otherName)}</b><small>${escapeHTML(r.listingName)}</small><small class="chat-last">${escapeHTML(r.lastText)}</small></span></button>`).join("")
+          ? rows.map(r => `<div class="chat-item"><button class="chat-row" data-chat="${escapeHTML(r.id)}"><span class="avatar big">${escapeHTML(String(r.otherName).charAt(0).toUpperCase())}</span><span class="chat-txt"><b>${escapeHTML(r.otherName)}</b><small>${escapeHTML(r.listingName)}</small><small class="chat-last">${escapeHTML(r.lastText)}</small></span></button><button class="chat-del" type="button" data-delchat="${escapeHTML(r.id)}">Delete</button></div>`).join("")
           : `<p class="sub">No chats yet. Tap Message seller on any listing to start one.</p>`;
       } catch (err) {
         console.error("Could not load chats:", err);
@@ -1699,6 +1711,20 @@
       if (!user) return;
       updateDoc(doc(db, "chats", chatId), { [`lastRead.${user.uid}`]: serverTimestamp() })
         .catch(err => console.error("Could not mark chat as read:", err));
+    }
+
+    // "Delete for me": each person hides a chat by setting deletedAt.{uid}.
+    // The chat comes back only when someone sends a new message after that time, and then shows only the newer messages.
+    function deletedMsFor(x, uid) {
+      const t = x.deletedAt?.[uid];
+      return t?.toMillis ? t.toMillis() : 0;
+    }
+
+    function chatHiddenFor(x, uid) {
+      const del = deletedMsFor(x, uid);
+      if (!del) return false;
+      const upd = x.updatedAt?.toMillis ? x.updatedAt.toMillis() : 0;
+      return upd <= del;
     }
 
     // A chat needs a reply when the other person sent the last message and it has not been read yet
@@ -1724,13 +1750,43 @@
         return;
       }
       chatsUnsub = onSnapshot(query(collection(db, "chats"), where("participants", "array-contains", user.uid)), snap => {
-        setBadge(snap.docs.filter(d => needsReply(d.data(), user.uid)).length);
+        setBadge(snap.docs.filter(d => !chatHiddenFor(d.data(), user.uid) && needsReply(d.data(), user.uid)).length);
       }, err => console.error("Chat badge error:", err));
     }
+
+    async function deleteChat(chatId) {
+      const user = auth.currentUser;
+      if (!user) return;
+      if (!window.confirm("Delete this chat? It is removed from your chats only. The other person keeps their copy.")) return;
+      try {
+        await updateDoc(doc(db, "chats", chatId), { [`deletedAt.${user.uid}`]: serverTimestamp() });
+      } catch (err) {
+        console.error("Could not delete chat:", err);
+        showToast(friendlyError(err));
+        return;
+      }
+      chatCache.delete(chatId);
+      if (activeChat && activeChat.id === chatId) closeChat();
+      const btn = document.querySelector(`#chatList [data-delchat="${CSS.escape(chatId)}"]`);
+      if (btn) btn.closest(".chat-item").remove();
+      if (!$("chatList").querySelector(".chat-item")) {
+        $("chatList").innerHTML = `<p class="sub">No chats yet. Tap Message seller on any listing to start one.</p>`;
+      }
+      showToast("Chat deleted.");
+    }
+
+    $("chatDelete").addEventListener("click", () => {
+      if (activeChat) deleteChat(activeChat.id);
+    });
 
     $("bnChats").addEventListener("click", openChats);
     $("chatsBack").addEventListener("click", () => chatsScreen.classList.remove("show"));
     $("chatList").addEventListener("click", e => {
+      const del = e.target.closest("button[data-delchat]");
+      if (del) {
+        deleteChat(del.dataset.delchat);
+        return;
+      }
       const row = e.target.closest("button[data-chat]");
       if (!row) return;
       const c = chatCache.get(row.dataset.chat);
